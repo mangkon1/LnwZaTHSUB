@@ -4,22 +4,22 @@
     "kind":  "subtitle",
     "lang":  "th",
     "level":  2,
-    "name":  "Thai subtitles - Level 2 (everyday words)",
-    "version":  "0.1.0",
+    "name":  "Thai subtitles L2 (everyday words)",
+    "version":  "0.2.0",
     "gameBuild":  "any",
     "format":  "overlay-tsv-v1",
     "containsOriginalText":  false,
-    "entries":  32,
+    "entries":  91,
     "overlay":  {
                     "path":  "overlay.tsv",
-                    "size":  3551,
-                    "sha256":  "847e711258c4817f4103f0f85eb04e4c13f52fd5d5cb8e843ba2b5bb3d085a9d",
-                    "rows":  32
+                    "size":  9758,
+                    "sha256":  "9dbe8f01c6664aa2e44649abd1b7e75672beaacaf626817644958dad4d3e3e69",
+                    "rows":  91
                 },
     "coverage":  {
-                     "translated":  32,
+                     "translated":  91,
                      "total":  323915,
-                     "percent":  0.0099
+                     "percent":  0.0281
                  },
-    "notes":  "Tone ladder 2/3: common words (mung/ku/wan), heavy profanity softened."
+    "notes":  "Everyday translation batch 1: 59 more dialogue lines in table 000321b17c6ea590.zldbmt (level 2 uses everyday words)."
 }

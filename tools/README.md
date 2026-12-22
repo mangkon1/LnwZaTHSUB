@@ -4,6 +4,7 @@
 |---|---|
 | `lp-lib.ps1` | ฟังก์ชันร่วม: อ่าน/เขียน TSV, อ่าน PO, hash, สร้าง `packs\index.json` |
 | `lp-export-ref.ps1` | สร้างชีทอ้างอิง `table / hash / อังกฤษ / ไทย…` สำหรับนักแปล (output มีข้อความเกม ห้าม commit) |
+| `lp-worklist.ps1` | ดึงคีย์ที่ยังไม่ได้แปลจากไฟล์ JSON อังกฤษที่ export ไว้ → `table / hash / อังกฤษ` (output มีข้อความเกม ห้าม commit) |
 | `lp-check-keys.ps1` | ตรวจ TSV กับ PO: คีย์มีจริง, คอลัมน์ครบ, ตัวแปรตรง, msgstr บรรทัดเดียว |
 | `lp-build-po.ps1` | สร้าง PO ใหม่ที่มีข้อความไทยใน `msgstr` (จาก overlay หรือ TSV + ระดับ) |
 | `lp-import-mod.ps1` | เรียก vicerpf: `lang import` → `mod check` → (ถ้าระบุ) `mod pack` ลงโฟลเดอร์เป้าหมายเท่านั้น |

@@ -4,22 +4,22 @@
     "kind":  "subtitle",
     "lang":  "th",
     "level":  3,
-    "name":  "Thai subtitles - Level 3 (polite)",
-    "version":  "0.1.0",
+    "name":  "Thai subtitles L3 (polite words)",
+    "version":  "0.2.0",
     "gameBuild":  "any",
     "format":  "overlay-tsv-v1",
     "containsOriginalText":  false,
-    "entries":  32,
+    "entries":  91,
     "overlay":  {
                     "path":  "overlay.tsv",
-                    "size":  4135,
-                    "sha256":  "c47d374b5d4352cf93c5763f7caed48557fe5bddb56599be4ad9aae6fde77fc3",
-                    "rows":  32
+                    "size":  11488,
+                    "sha256":  "aa6ee849a99fd869aa2584b2c9a829e5296fae11090739d3e5b2cddaf1f3a312",
+                    "rows":  91
                 },
     "coverage":  {
-                     "translated":  32,
+                     "translated":  91,
                      "total":  323915,
-                     "percent":  0.0099
+                     "percent":  0.0281
                  },
-    "notes":  "Tone ladder 3/3: polite wording with polite particles."
+    "notes":  "Everyday translation batch 1: 59 more dialogue lines in table 000321b17c6ea590.zldbmt (level 3 is polite, no profanity)."
 }
