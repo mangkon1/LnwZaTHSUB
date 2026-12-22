@@ -1,7 +1,9 @@
 * text=auto eol=crlf
 *.ps1 text eol=crlf
-*.tsv text eol=crlf
-*.json text eol=crlf
+# Pack files and TSVs are hash-pinned (size + SHA-256 in packs/index.json): store them
+# byte-exact (CRLF) so the bytes served by raw.githubusercontent.com equal the working tree.
+*.tsv -text
+*.json -text
 *.md text eol=crlf
 *.txt text eol=crlf
 LICENSE text eol=crlf
