@@ -1,0 +1,26 @@
+# Local reference sheets contain the game's original text - never commit them
+ref/
+*.ref.tsv
+*.ref.txt
+
+# Build outputs / scratch
+out/
+tmp/
+*.po
+*.po.tmp
+
+# Game / runtime artefacts - never commit
+*.rpf
+*.exe
+*.dll
+keys.bin
+tables.bin
+*.bin
+logs/
+cache/
+mods/
+
+# OS noise
+Thumbs.db
+desktop.ini
+.DS_Store

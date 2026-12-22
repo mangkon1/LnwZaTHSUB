@@ -1,0 +1,25 @@
+{
+    "schema":  1,
+    "id":  "th-sub-l1",
+    "kind":  "subtitle",
+    "lang":  "th",
+    "level":  1,
+    "name":  "Thai subtitles - Level 1 (original, full profanity)",
+    "version":  "0.1.0",
+    "gameBuild":  "any",
+    "format":  "overlay-tsv-v1",
+    "containsOriginalText":  false,
+    "entries":  32,
+    "overlay":  {
+                    "path":  "overlay.tsv",
+                    "size":  3622,
+                    "sha256":  "3f7a2a80c03f9c4aad398fc6a218702774958856ad65ac95cf8840de44f04756",
+                    "rows":  32
+                },
+    "coverage":  {
+                     "translated":  32,
+                     "total":  323915,
+                     "percent":  0.0099
+                 },
+    "notes":  "Tone ladder 1/3: closest to the original wording, profanity kept."
+}

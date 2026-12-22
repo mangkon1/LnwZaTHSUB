@@ -1,0 +1,82 @@
+# lp-make-pack.ps1 - build one language pack (packs\<id>\overlay.tsv + pack.json) and refresh packs\index.json
+# ASCII only.
+# Examples (from the repo root, Windows PowerShell 5.1):
+#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-make-pack.ps1 -Kind menu -Id th-menu `
+#       -Name "Thai menu / UI" -Source translation\menu_ui.tsv -Version 0.1.0 -TotalStrings 36888
+#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-make-pack.ps1 -Kind subtitle -Id th-sub-l2 -Level 2 `
+#       -Name "Thai subtitles - Level 2 (everyday words)" -Source translation\subtitles_th.tsv -Version 0.1.0 -TotalStrings 323915
+param(
+    [Parameter(Mandatory = $true)][ValidateSet('menu', 'subtitle')][string]$Kind,
+    [Parameter(Mandatory = $true)][string]$Id,
+    [int]$Level = 0,
+    [Parameter(Mandatory = $true)][string]$Name,
+    [string]$Version = '0.1.0',
+    [Parameter(Mandatory = $true)][string]$Source,
+    [string]$RepoRoot = '',
+    [int]$TotalStrings = 0,
+    [string]$Notes = ''
+)
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lp-lib.ps1')
+if (-not $RepoRoot) { $RepoRoot = Split-Path -Parent $PSScriptRoot }
+
+if ($Id -notmatch $script:LpIdRx) { throw ("bad pack id '{0}' (lowercase letters, digits, dashes)" -f $Id) }
+if ($Kind -eq 'menu' -and $Level -ne 0) { throw 'menu packs use level 0' }
+if ($Kind -eq 'subtitle' -and ($Level -lt 1 -or $Level -gt 3)) { throw 'subtitle packs use level 1..3' }
+if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw ("bad version '{0}' (use x.y.z)" -f $Version) }
+
+$rows = @(Read-LpTsvRows $Source)
+if ($rows.Count -eq 0) { throw ("no rows in " + $Source) }
+if ($Kind -eq 'subtitle' -and $rows[0].Cols.Length -lt 3) { throw 'subtitle TSV needs columns: table, hash, L1, L2, L3' }
+
+$seen = New-Object 'System.Collections.Generic.HashSet[string]'
+$outLines = New-Object System.Collections.ArrayList
+$sorted = $rows | Sort-Object Table, Hash
+foreach ($row in $sorted) {
+    $key = $row.Table + '/' + $row.Hash
+    if (-not $seen.Add($key)) { throw ("duplicate key in {0}: {1} (line {2})" -f $Source, $key, $row.LineNo) }
+    if ($Kind -eq 'menu') {
+        $text = $row.Cols[0]
+    } else {
+        if ($row.Cols.Length -lt 3) { throw ("line {0}: subtitle row needs L1, L2 and L3" -f $row.LineNo) }
+        $text = $row.Cols[$Level - 1]
+        if (-not $text) { throw ("line {0}: level {1} text is empty for {2}" -f $row.LineNo, $Level, $key) }
+    }
+    if ($text.Contains("`t")) { throw ("line {0}: text contains a tab" -f $row.LineNo) }
+    if ($text -match '[`r`n]') { throw ("line {0}: text contains a line break" -f $row.LineNo) }
+    [void]$outLines.Add(($row.Table + "`t" + $row.Hash + "`t" + $text))
+}
+
+$packDir = Join-Path (Join-Path $RepoRoot 'packs') $Id
+[void](New-Item -ItemType Directory -Path $packDir -Force)
+$overlayName = 'overlay.tsv'
+$overlayPath = Join-Path $packDir $overlayName
+Write-LpUtf8 $overlayPath ([string[]]$outLines.ToArray())
+$overlaySize = [int64](Get-Item -LiteralPath $overlayPath).Length
+$overlaySha = Get-LpSha256 $overlayPath
+
+$percent = 0.0
+if ($TotalStrings -gt 0) { $percent = [Math]::Round(100.0 * $outLines.Count / $TotalStrings, 4) }
+
+$meta = [ordered]@{
+    schema                = 1
+    id                    = $Id
+    kind                  = $Kind
+    lang                  = 'th'
+    level                 = $Level
+    name                  = $Name
+    version               = $Version
+    gameBuild             = 'any'
+    format                = 'overlay-tsv-v1'
+    containsOriginalText  = $false
+    entries               = $outLines.Count
+    overlay               = [ordered]@{ path = $overlayName; size = $overlaySize; sha256 = $overlaySha; rows = $outLines.Count }
+    coverage              = [ordered]@{ translated = $outLines.Count; total = $TotalStrings; percent = $percent }
+    notes                 = $Notes
+}
+$manifestPath = Join-Path $packDir 'pack.json'
+Write-LpUtf8 $manifestPath @(($meta | ConvertTo-Json -Depth 6))
+$count = Update-LpIndex (Join-Path $RepoRoot 'packs')
+Write-Output ("pack {0} v{1}: rows={2} overlay={3} bytes sha256={4}" -f $Id, $Version, $outLines.Count, $overlaySize, $overlaySha)
+if ($TotalStrings -gt 0) { Write-Output ("coverage: {0}/{1} = {2}% of strings in the source table set" -f $outLines.Count, $TotalStrings, $percent) }
+Write-Output ("packs/index.json updated ({0} pack(s))" -f $count)

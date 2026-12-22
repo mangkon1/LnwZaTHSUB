@@ -1,0 +1,25 @@
+{
+    "schema":  1,
+    "id":  "th-menu",
+    "kind":  "menu",
+    "lang":  "th",
+    "level":  0,
+    "name":  "Thai menu / UI",
+    "version":  "0.1.0",
+    "gameBuild":  "any",
+    "format":  "overlay-tsv-v1",
+    "containsOriginalText":  false,
+    "entries":  213,
+    "overlay":  {
+                    "path":  "overlay.tsv",
+                    "size":  15672,
+                    "sha256":  "9ad68852f18f4ac9a91f3a676e7208270fa0b587783bbb592ce564ef5a1431b5",
+                    "rows":  213
+                },
+    "coverage":  {
+                     "translated":  213,
+                     "total":  36888,
+                     "percent":  0.5774
+                 },
+    "notes":  "Starter set: menus, pause, settings labels and descriptions (short, everyday Thai words)."
+}

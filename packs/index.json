@@ -1,0 +1,84 @@
+{
+    "schema":  1,
+    "repo":  "mangkon1/LnwZaTHSUB",
+    "branch":  "main",
+    "baseUrl":  "https://raw.githubusercontent.com/mangkon1/LnwZaTHSUB/main",
+    "packs":  [
+                  {
+                      "id":  "th-menu",
+                      "kind":  "menu",
+                      "lang":  "th",
+                      "level":  0,
+                      "name":  "Thai menu / UI",
+                      "version":  "0.1.0",
+                      "entries":  213,
+                      "path":  "packs/th-menu",
+                      "manifestSize":  810,
+                      "manifestSha256":  "9507323e9b26e23bd02a165fd796c9e5011a383e4fd07e692861721c29376181",
+                      "files":  [
+                                    {
+                                        "path":  "packs/th-menu/overlay.tsv",
+                                        "size":  15672,
+                                        "sha256":  "9ad68852f18f4ac9a91f3a676e7208270fa0b587783bbb592ce564ef5a1431b5"
+                                    }
+                                ]
+                  },
+                  {
+                      "id":  "th-sub-l1",
+                      "kind":  "subtitle",
+                      "lang":  "th",
+                      "level":  1,
+                      "name":  "Thai subtitles - Level 1 (original, full profanity)",
+                      "version":  "0.1.0",
+                      "entries":  32,
+                      "path":  "packs/th-sub-l1",
+                      "manifestSize":  826,
+                      "manifestSha256":  "6c547370e0605f4166412ef33011904255c7b2c927d0dc787b21582a09f8d72f",
+                      "files":  [
+                                    {
+                                        "path":  "packs/th-sub-l1/overlay.tsv",
+                                        "size":  3622,
+                                        "sha256":  "3f7a2a80c03f9c4aad398fc6a218702774958856ad65ac95cf8840de44f04756"
+                                    }
+                                ]
+                  },
+                  {
+                      "id":  "th-sub-l2",
+                      "kind":  "subtitle",
+                      "lang":  "th",
+                      "level":  2,
+                      "name":  "Thai subtitles - Level 2 (everyday words)",
+                      "version":  "0.1.0",
+                      "entries":  32,
+                      "path":  "packs/th-sub-l2",
+                      "manifestSize":  821,
+                      "manifestSha256":  "a8b6c9190758a701055e51d4d94f8d91c9d12dcd8f8b325c473bfd10fb262896",
+                      "files":  [
+                                    {
+                                        "path":  "packs/th-sub-l2/overlay.tsv",
+                                        "size":  3551,
+                                        "sha256":  "847e711258c4817f4103f0f85eb04e4c13f52fd5d5cb8e843ba2b5bb3d085a9d"
+                                    }
+                                ]
+                  },
+                  {
+                      "id":  "th-sub-l3",
+                      "kind":  "subtitle",
+                      "lang":  "th",
+                      "level":  3,
+                      "name":  "Thai subtitles - Level 3 (polite)",
+                      "version":  "0.1.0",
+                      "entries":  32,
+                      "path":  "packs/th-sub-l3",
+                      "manifestSize":  797,
+                      "manifestSha256":  "0191238303f0e488d9904879bb21e5956cfa7bc7918b8cd39c2b201e75af8d3a",
+                      "files":  [
+                                    {
+                                        "path":  "packs/th-sub-l3/overlay.tsv",
+                                        "size":  4135,
+                                        "sha256":  "c47d374b5d4352cf93c5763f7caed48557fe5bddb56599be4ad9aae6fde77fc3"
+                                    }
+                                ]
+                  }
+              ]
+}

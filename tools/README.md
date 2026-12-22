@@ -1,0 +1,14 @@
+# tools/ — เครื่องมือแพ็กภาษา (PowerShell 5.1, ASCII)
+
+| สคริปต์ | หน้าที่ |
+|---|---|
+| `lp-lib.ps1` | ฟังก์ชันร่วม: อ่าน/เขียน TSV, อ่าน PO, hash, สร้าง `packs\index.json` |
+| `lp-export-ref.ps1` | สร้างชีทอ้างอิง `table / hash / อังกฤษ / ไทย…` สำหรับนักแปล (output มีข้อความเกม ห้าม commit) |
+| `lp-check-keys.ps1` | ตรวจ TSV กับ PO: คีย์มีจริง, คอลัมน์ครบ, ตัวแปรตรง, msgstr บรรทัดเดียว |
+| `lp-build-po.ps1` | สร้าง PO ใหม่ที่มีข้อความไทยใน `msgstr` (จาก overlay หรือ TSV + ระดับ) |
+| `lp-import-mod.ps1` | เรียก vicerpf: `lang import` → `mod check` → (ถ้าระบุ) `mod pack` ลงโฟลเดอร์เป้าหมายเท่านั้น |
+| `lp-make-pack.ps1` | สร้าง `packs\<id>\overlay.tsv` + `pack.json` และอัปเดต `packs\index.json` |
+| `lp-verify.ps1` | ตรวจทั้งคลัง: hash/ขนาด/จำนวนแถว/id/kind/level/containsOriginalText/มีอักษรไทยในซับ |
+
+ตัวอย่างการเรียกดูใน `docs/pipeline.md` และหัวไฟล์ของแต่ละสคริปต์
+ข้อควรระวัง: สคริปต์ทั้งหมดเป็น ASCII ล้วน (ไม่ใส่ BOM) — ถ้าแก้แล้วมีอักษรไทยต้องบันทึกเป็น UTF-8 with BOM
