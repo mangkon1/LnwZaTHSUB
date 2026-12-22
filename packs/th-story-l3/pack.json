@@ -1,0 +1,25 @@
+{
+    "schema":  1,
+    "id":  "th-story-l3",
+    "kind":  "subtitle",
+    "lang":  "th",
+    "level":  3,
+    "name":  "Thai story subtitles L3 (polite words)",
+    "version":  "0.1.0",
+    "gameBuild":  "any",
+    "format":  "overlay-tsv-v1",
+    "containsOriginalText":  false,
+    "entries":  175,
+    "overlay":  {
+                    "path":  "overlay.tsv",
+                    "size":  30551,
+                    "sha256":  "b4e7f29f7213e2be9b85de15cdd9de7f34c00c33323ced9518e14bb505393d56",
+                    "rows":  175
+                },
+    "coverage":  {
+                     "translated":  175,
+                     "total":  253811,
+                     "percent":  0.0689
+                 },
+    "notes":  "Checkpoint 3 start: first story-dialogue batch, 7 tables / 175 lines (th-story source story_th.tsv)."
+}

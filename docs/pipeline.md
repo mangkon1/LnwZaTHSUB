@@ -23,13 +23,20 @@ under non-hex names in the JSON export and are not addressable by overlays (see
 | pack | translated | total | percent |
 |---|---|---|---|
 | `th-menu` | 1,009 | 36,888 | 2.74% |
-| `th-sub-l1` / `l2` / `l3` | 1,016 | 323,915 | 0.31% |
-| story extra (`story000.rpf`, English archive) | 0 | 253,811 | 0% |
+| `th-sub-l1` / `l2` / `l3` | 1,803 | 323,915 | 0.56% |
+| `th-story-l1` / `l2` / `l3` (story000.rpf) | 175 | 253,811 | 0.07% |
 
-Subtitle rows: 480 lines in dialogue table `000321b17c6ea590.zldbmt` (complete), 203 lines in
-`000e15194fb28fa7.zldbmt` (complete), 308 lines in `0010609ac46e069a.zldbmt` (complete) and
-25 global-table prompt lines. Dialogue tables still at 0%: 1,111 of 1,114.
+Subtitle rows (1,803): 480 lines in dialogue table `000321b17c6ea590.zldbmt` (complete), 203 in
+`000e15194fb28fa7.zldbmt` (complete), 308 in `0010609ac46e069a.zldbmt` (complete), 462 in
+`003631a1446a7cb8.zldbmt` (worklist had 462 translatable rows of 468), 325 in
+`00a6c933686942c9.zldbmt` and 25 global-table prompt lines.
+Dialogue tables still at 0%: 1,108 of 1,114.
+
+Story rows (175): first 7 story000 tables at 3 levels (`0b98276edf8267bf`, `4b11d7f4fbab2875`,
+`545bb02e46256055`, `7246ae89d2bd2938`, `9faf07650373d09c`, `e56608870efbe031`,
+`eb9f32bfdc97903b`; 20-33 lines each). The other 1,220 story000 tables are at 0%.
 Total known text: 577,726 strings (36,888 + 287,027 + 253,811).
+Total translated: 1,978 rows (1,009 menu + 1,803 dialogue + 175 story, each at 3 levels where applicable).
 
 `packs/*/pack.json` (`coverage`) and `packs/index.json` always carry the live numbers.
 
@@ -46,6 +53,8 @@ contains original game text: `ref/` and `*.ref.tsv` are git-ignored.
 
 - `translation/menu_ui.tsv` — `table<TAB>hash<TAB>thai`
 - `translation/subtitles_th.tsv` — `table<TAB>hash<TAB>L1<TAB>L2<TAB>L3`
+- `translation/story_th.tsv` — story000.rpf dialogue, same 5 columns as subtitles (separate file:
+  its keys are not in the `american` PO, so it builds its own packs `th-story-l1/l2/l3`)
 - Follow `translation/glossary_menu.tsv` and `translation/glossary_subs.tsv` (tone ladder:
   L1 keeps the original edge/profanity, L2 everyday words, L3 polite).
 - Keep placeholders (`{0}`, `~x~`, `$name`) and line breaks (`\n`) intact.
@@ -60,6 +69,19 @@ tools\lp-check-keys.ps1 -Po american.po -Tsv translation\subtitles_th.tsv -Kind 
 Checks: key exists in PO, all required columns filled, placeholder sets match the msgid,
 msgstr is single-line. Exit code 1 on any problem. (Each run parses the ~48 MB PO; it takes a
 couple of minutes.)
+
+For story000 rows (no PO, wider markup) use the story checker with the local English JSON export:
+
+```powershell
+tools\lp-check-story.ps1 -JsonDir <json_en>\story000.rpf\4c1f373f979f756c.rpf -Tsv translation\story_th.tsv
+```
+
+It checks: table JSON present, key present, 3 filled levels, Thai script in every level (no
+CJK/Hangul), and the wide token set `~[^~\s]{1,40}~` (plus `{...}` and `$name`) identical to the
+English value, with an even number of `~`. Reports `rows= tables= dup= skippedNamed= problems=`
+and exits 1 on any problem. `-JsonDir` is local scratch (contains original text, never committed).
+When a table repeats a key, the TSV must still hold each `table/hash` once. Only hex keys are
+addressable; non-hex "named" keys are skipped.
 
 ## 4. Build a PO and a mod
 
@@ -96,8 +118,11 @@ Notes from testing:
 tools\lp-make-pack.ps1 -Kind menu -Id th-menu -Name 'Thai menu / UI' -Source translation\menu_ui.tsv `
   -Version 0.2.0 -TotalStrings 36888
 tools\lp-make-pack.ps1 -Kind subtitle -Id th-sub-l1 -Level 1 -Name 'Thai subtitles L1 (original)' `
-  -Source translation\subtitles_th.tsv -Version 0.2.0 -TotalStrings 323915
+  -Source translation\subtitles_th.tsv -Version 0.5.0 -TotalStrings 323915
 # ... th-sub-l2 (Level 2), th-sub-l3 (Level 3)
+tools\lp-make-pack.ps1 -Kind subtitle -Id th-story-l1 -Level 1 -Name 'Thai story subtitles L1 (original)' `
+  -Source translation\story_th.tsv -Version 0.1.0 -TotalStrings 253811
+# ... th-story-l2 (Level 2), th-story-l3 (Level 3)
 tools\lp-verify.ps1
 ```
 
@@ -153,14 +178,16 @@ first pass and then hand-edited per level (L1/L2/L3) without touching the pipeli
 
 ### Subtitle batches
 
-- 287,027 dialogue entries in 1,114 tables; 1,016 translated lines so far:
+- 287,027 dialogue entries in 1,114 tables; 1,803 translated lines so far:
   `000321b17c6ea590.zldbmt` 480/480, `000e15194fb28fa7.zldbmt` 203/203,
-  `0010609ac46e069a.zldbmt` 308/308, plus 25 global prompt lines in the subtitle packs.
+  `0010609ac46e069a.zldbmt` 308/308, `003631a1446a7cb8.zldbmt` 462 rows translated (worklist
+  exported 462 rows from the 468-entry table), `00a6c933686942c9.zldbmt` 325/325, plus 25 global
+  prompt lines in the subtitle packs.
 - Work in table-sized batches: export the English reference locally, translate L1/L2/L3 with
   `glossary_subs.tsv`, validate, rebuild the three packs, bump versions, commit.
-- Next tables (by size, from the English JSON): `003631a1446a7cb8.zldbmt` (468),
-  `00a6c933686942c9.zldbmt` (325), `00f5f55f50efb45a.zldbmt` (478),
-  `01a3b20c5137700f.zldbmt` (452), then the rest of the 1,114 tables.
+- Next tables (by size, from the English JSON): `00f5f55f50efb45a.zldbmt` (478),
+  `01a3b20c5137700f.zldbmt` (452, worklists already exported in scratch), then the rest of the
+  1,114 tables.
 
 ### story000.rpf (Story extra)
 
@@ -183,11 +210,26 @@ first pass and then hand-edited per level (L1/L2/L3) without touching the pipeli
   `~sl:#~` (16,028), `~tone~` (4,429), `~t~` (3,001), `~n~` (2,088), `~m~` (2,087), `~rp~` (161),
   `~BLIP_EMOJI_*~`, `~lr:#~`, `~o~`, `~s~`, `~COLOR_PURPLE~`, `~lr:#:#~` and others.
   Note: `lp-check-keys.ps1` placeholder regex (`~[A-Za-z0-9_]+~`) does not cover tokens with
-  `:` or `#` such as `~sl:1.38~` / `~sl:#:#~`; there is no PO for story000 either, so a QA
-  script with a wider token regex (e.g. `~[^~\s]{1,40}~`) is needed before validating story rows.
+  `:` or `#` such as `~sl:1.38~` / `~sl:#:#~`; there is no PO for story000 either, so story rows
+  are validated with `tools\lp-check-story.ps1` (wide regex `~[^~\s]{1,40}~`).
 - Worklist: `tools\lp-worklist.ps1 -JsonDir <json_en>\story000.rpf\4c1f373f979f756c.rpf -Table <name>`
-  (the tool reads all `*.json` in the directory; keep story rows in a separate file until the
-  validation tooling is extended).
+  (the tool reads all `*.json` in the directory).
+- First batch (0.5.0 / story packs v0.1.0): 7 small tables, 175 rows, kept in
+  `translation/story_th.tsv` and published as `th-story-l1` / `th-story-l2` / `th-story-l3`
+  (kind `subtitle`, levels 1-3, `TotalStrings` 253,811, coverage 175/253,811 = 0.0689%).
+  Translation notes: keep every `~...~` token and its order, `~n~~m~` splits stay between the
+  two lines, `~tone~` segments keep their bracketed cues (`[scoff]` -> Thai bracket text),
+  `~o~word~s~` keeps the inner word translated in Thai, "In Spanish:" becomes a Thai `(สเปน) `
+  prefix right after the `~t~` token, names are transliterated in Thai script only (no Latin
+  letters in the Thai cells).
+- Known limits: the 3 named keys (`bc45` in `99bdfc7339dbed5e.zldbmt`, `hGs-` in
+  `b5caa5e67a861181.zldbmt`, `upHk` in `f1a402e33724a65b.zldbmt`) are not addressable and are
+  skipped; the launcher (`LnwZaTH-LangPack.ps1`, `Get-LnwLpNeededIds`) does not select
+  `th-story-*` packs yet (forward-compatible: it only fetches `th-menu` + `th-sub-*`), so the
+  story packs are published for the pipeline and will be wired into the launcher later.
+- Next: remaining 1,220 story000 tables; export one table at a time with `lp-worklist.ps1`,
+  translate in chunks, validate with `lp-check-story.ps1`, rebuild the story packs and bump
+  versions.
 
 ### Font cluster map
 

@@ -1,0 +1,25 @@
+{
+    "schema":  1,
+    "id":  "th-story-l2",
+    "kind":  "subtitle",
+    "lang":  "th",
+    "level":  2,
+    "name":  "Thai story subtitles L2 (everyday words)",
+    "version":  "0.1.0",
+    "gameBuild":  "any",
+    "format":  "overlay-tsv-v1",
+    "containsOriginalText":  false,
+    "entries":  175,
+    "overlay":  {
+                    "path":  "overlay.tsv",
+                    "size":  27197,
+                    "sha256":  "030d186048f9a482843110ed12c4fe20b358df876beb74f91547258a0427183a",
+                    "rows":  175
+                },
+    "coverage":  {
+                     "translated":  175,
+                     "total":  253811,
+                     "percent":  0.0689
+                 },
+    "notes":  "Checkpoint 3 start: first story-dialogue batch, 7 tables / 175 lines (th-story source story_th.tsv)."
+}

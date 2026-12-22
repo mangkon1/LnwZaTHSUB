@@ -1,0 +1,25 @@
+{
+    "schema":  1,
+    "id":  "th-story-l1",
+    "kind":  "subtitle",
+    "lang":  "th",
+    "level":  1,
+    "name":  "Thai story subtitles L1 (original)",
+    "version":  "0.1.0",
+    "gameBuild":  "any",
+    "format":  "overlay-tsv-v1",
+    "containsOriginalText":  false,
+    "entries":  175,
+    "overlay":  {
+                    "path":  "overlay.tsv",
+                    "size":  27259,
+                    "sha256":  "40fe2868cb890cdcb0bff8a53ae2d19da8e70056e87a6d7a460ce312d146ed6c",
+                    "rows":  175
+                },
+    "coverage":  {
+                     "translated":  175,
+                     "total":  253811,
+                     "percent":  0.0689
+                 },
+    "notes":  "Checkpoint 3 start: first story-dialogue batch, 7 tables / 175 lines (th-story source story_th.tsv)."
+}

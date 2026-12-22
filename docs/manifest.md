@@ -30,8 +30,9 @@ All JSON files are UTF-8 (no BOM). All TSV files are UTF-8 (no BOM), tab-separat
 }
 ```
 
-- `id`: `^[a-z0-9][a-z0-9-]{1,31}$` — `th-menu` (menu/UI) or `th-sub-l1|th-sub-l2|th-sub-l3` (subtitles by level).
+- `id`: `^[a-z0-9][a-z0-9-]{1,31}$` — `th-menu` (menu/UI), `th-sub-l1|th-sub-l2|th-sub-l3` (dialogue subtitles by level) or `th-story-l1|th-story-l2|th-story-l3` (story000.rpf subtitles by level).
 - `kind`: `menu` | `subtitle`. `lang`: BCP-47-ish tag (`th`). `level`: 0 for menu, 1–3 for subtitle tone levels.
+- Source TSVs: `th-menu` <- `translation/menu_ui.tsv`; `th-sub-l*` <- `translation/subtitles_th.tsv`; `th-story-l*` <- `translation/story_th.tsv`.
 - `entries`: number of rows in `overlay.tsv`.
 - Every file referenced by the catalog is pinned by byte `size` and lower-case hex `sha256`.
   The launcher refuses anything that does not match the catalog.

@@ -12,8 +12,8 @@ Thai text** — never the game's original English text.
 - The game's own languages (English, French, German, Spanish, Brazilian, Mexican, Italian,
   Polish, Russian, Japanese, Korean, Simplified/Traditional Chinese) are built in — no download needed.
 
-> Current status is a **checkpoint set**: 1,009 menu strings and 1,016 dialogue lines × 3 levels
-> (3 dialogue tables complete).
+> Current status is a **checkpoint set**: 1,009 menu strings, 1,803 dialogue lines × 3 levels
+> (5 dialogue tables) and 175 story000 lines × 3 levels (7 tables).
 > See `packs/index.json` and `packs/*/pack.json` (`coverage`) for the exact numbers.
 
 ## For players
@@ -33,6 +33,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-export-ref.ps1 `
 # 3) Validate keys / columns / placeholders
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-check-keys.ps1 `
   -Po american.po -Tsv translation\subtitles_th.tsv -Kind subtitle
+# ... story000 lines use the local English JSON export instead of a PO
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-check-story.ps1 `
+  -JsonDir <json_en>\story000.rpf\4c1f373f979f756c.rpf -Tsv translation\story_th.tsv
 # 4) Build a patched PO copy, import as a mod and check it
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-build-po.ps1 `
   -BasePo american.po -Source translation\subtitles_th.tsv -Level 2 -OutPo out\american_th_sub_l2.po
@@ -41,7 +44,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-import-mod.ps1 `
   -Po out\american_th_sub_l2.po -ModDir D:\tmp\lp-test\mod-sub-l2
 # 5) Rebuild packs, refresh the index, verify
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-make-pack.ps1 -Kind subtitle -Id th-sub-l2 -Level 2 `
-  -Name 'Thai subtitles L2 (everyday words)' -Source translation\subtitles_th.tsv -Version 0.4.0 -TotalStrings 323915
+  -Name 'Thai subtitles L2 (everyday words)' -Source translation\subtitles_th.tsv -Version 0.5.0 -TotalStrings 323915
+# story packs: -Kind subtitle -Id th-story-l2 -Level 2 -Source translation\story_th.tsv -Version 0.1.0 -TotalStrings 253811
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-verify.ps1
 ```
 
