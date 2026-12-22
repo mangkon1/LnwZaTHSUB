@@ -111,6 +111,13 @@ them (e.g. "Pester") was rejected as "text contains a line break". It now uses a
 regex (`"[`r`n]"`). Keep this in mind for other tools: backtick escapes are not processed inside
 single-quoted strings.
 
+Note (encoding): PowerShell 5.1 `>` / `Out-File` without `-Encoding UTF8` writes the console
+code page (ANSI), so Thai text piped to a file becomes `?`. Helper scripts that produce
+conversion input for the font step must read and write files with explicit UTF-8
+(`[IO.File]::ReadAllLines` / `WriteAllText` with `[Text.Encoding]::UTF8`); otherwise the font
+shows `?` glyphs in-game (seen in the first phase-2 test run, fixed by rewriting the selection
+file with UTF-8).
+
 ## 6. Publish
 
 Commit `packs/`, `translation/` and `docs/` to `main` of `mangkon1/LnwZaTHSUB`.

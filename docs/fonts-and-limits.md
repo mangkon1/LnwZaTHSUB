@@ -27,15 +27,24 @@ Thai text **can** be shown in the game with a custom font extension. The tested 
    the tag-75 records. Every original glyph is kept byte-identical (verified: 7,092 glyphs across
    the 17 fonts); Thai text is shaped with an SIL OFL Thai font (Sarabun), turned into glyphs in
    the same format and appended to each font. They are addressed through **Private Use Area code
-   points from U+E000 upward** — one PUA code point = one short Thai word/cluster. The rebuilt
-   library grew from 926,563 B to 1,433,203 B.
+   points from U+E000 upward** — one PUA code point = one short Thai word/cluster. The first
+   build (phase-1 test) grew the library from 926,563 B to 1,433,203 B; the second build (menu
+   batch, 206 clusters) to 2,157,463 B, again with the 7,092 original glyphs identical across
+   the 17 fonts.
 3. **String tables** — a Thai string is converted to the matching PUA sequence (a cluster map,
-   about 90 clusters at the time of the test, kept in local scratch). New Thai words need new
-   clusters: extend the map, re-run the font step, rebuild the GFX, convert the text, repack.
+   about 90 clusters in the phase-1 test and 206 after the menu batch, kept in local scratch).
+   New Thai words need new clusters: extend the map, re-run the font step, rebuild the GFX,
+   convert the text, repack.
 4. **Mod loading** — the rebuilt GFX and the converted string table were packed into a rebuilt
-   `data.rpf` and loaded through the mod loader (below). On a test boot the pause menu's Game
+   `data.rpf` and loaded through the mod loader (below). Phase-1 boot: the pause menu's Game
    sub-menu showed one converted label (`โหลดเกม`) drawn with the new glyphs; the other labels
-   stayed English. Screenshots, logs and checksums of that run are kept in local scratch only.
+   stayed English. Phase-2 boot (menu batch, 76 keys patched in the global table): the pause
+   menu root showed `แผนที่ / เกม / ร้านค้า / ช่วยเหลือ / สตูดิโอถ่ายภาพ / ตั้งค่า`, the button bar
+   `สตูดิโอถ่ายภาพ / เลือก / ย้อนกลับ`, the Game sub-menu `เกม` with `บันทึกเกม / โหลดเกม / เกมใหม่`
+   plus `เลือก / ย้อนกลับ`, and the Settings screen its `ตั้งค่า` title and `ย้อนกลับ` button; the
+   remaining Settings rows stayed English (not in the batch). The converted table was written
+   straight into the archive (no PO import). Screenshots, logs and checksums of both runs are
+   kept in local scratch only.
 
 Consequences and limits:
 
@@ -66,8 +75,14 @@ Consequences and limits:
   fixed-size UI boxes — keep menu labels short.
 - Practical experience from an earlier test: up to 3 changed string pages loaded fine; 5 changed
   pages crashed the game about 8 s after loading. Larger packs need testing before release.
-- In-game verification so far: one Thai label in the pause menu with the custom font. A full
-  translated pack has not been verified in-game yet.
+- In-game verification so far: phase-1 (one label in the pause menu) and phase-2 (pause menu
+  root, Game sub-menu, button bar and the Settings title, 76 patched keys) render correctly with
+  the custom font. A full translated pack has not been verified in-game yet.
+- The PUA cluster map and the converted text must come from the same map file. A mismatch in
+  encoding shows up as `?` glyphs in-game: e.g. writing a Thai string through PowerShell 5.1
+  redirection (`>` / `Out-File` without `-Encoding UTF8`) writes ANSI and turns every Thai
+  character into `?`, so the "converted" text is just question marks. Read and write the
+  conversion inputs with explicit UTF-8 (`[IO.File]::ReadAllLines` / `WriteAllText`).
 - The global table has 36,888 entries; 36,828 have `0xXXXXXXXX` keys and 60 appear under
   non-hex names in the JSON export. Overlay packs only address `0xXXXXXXXX` keys; the named
   entries cannot be targeted yet (their values are usually shared with other, addressable keys).
