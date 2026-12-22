@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — 2026-12-23
+
+- `th-sub-l1` / `l2` / `l3` v0.6.0: 1,803 -> 2,281 lines (0.70% of 323,915).
+  - `00f5f55f50efb45a.zldbmt`: 0 -> 478/478 lines (table complete; no placeholder tokens in this table).
+  - Other tables unchanged (480 + 203 + 308 + 462 + 325 + 25 global prompt lines).
+  - 6 dialogue tables touched out of 1,114; 1,108 still at 0%.
+
 ## 0.5.0 — 2026-12-23
 
 - `th-sub-l1` / `l2` / `l3` v0.5.0: 1,016 -> 1,803 lines (0.56% of 323,915).

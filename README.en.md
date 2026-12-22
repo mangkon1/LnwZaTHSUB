@@ -12,8 +12,8 @@ Thai text** — never the game's original English text.
 - The game's own languages (English, French, German, Spanish, Brazilian, Mexican, Italian,
   Polish, Russian, Japanese, Korean, Simplified/Traditional Chinese) are built in — no download needed.
 
-> Current status is a **checkpoint set**: 1,009 menu strings, 1,803 dialogue lines × 3 levels
-> (5 dialogue tables) and 175 story000 lines × 3 levels (7 tables).
+> Current status is a **checkpoint set**: 1,009 menu strings, 2,281 dialogue lines × 3 levels
+> (6 dialogue tables) and 175 story000 lines × 3 levels (7 tables).
 > See `packs/index.json` and `packs/*/pack.json` (`coverage`) for the exact numbers.
 
 ## For players

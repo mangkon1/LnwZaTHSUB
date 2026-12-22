@@ -5,21 +5,21 @@
     "lang":  "th",
     "level":  3,
     "name":  "Thai subtitles L3 (polite words)",
-    "version":  "0.5.0",
+    "version":  "0.6.0",
     "gameBuild":  "any",
     "format":  "overlay-tsv-v1",
     "containsOriginalText":  false,
-    "entries":  1803,
+    "entries":  2281,
     "overlay":  {
                     "path":  "overlay.tsv",
-                    "size":  238481,
-                    "sha256":  "119748445f4e74f055ccdefe97a9af57dcd0ca4e52e1c5fbfef3dbbdef5e6e27",
-                    "rows":  1803
+                    "size":  309403,
+                    "sha256":  "c08a96b9caad5e1cc7d132e04288456443f35ad66198c1dec90fab78eb577aa4",
+                    "rows":  2281
                 },
     "coverage":  {
-                     "translated":  1803,
+                     "translated":  2281,
                      "total":  323915,
-                     "percent":  0.5566
+                     "percent":  0.7042
                  },
-    "notes":  "Checkpoint 3: adds tables 003631a1446a7cb8.zldbmt (462 lines) and 00a6c933686942c9.zldbmt (325 lines). Level 3 is polite Thai with polite particles."
+    "notes":  "Checkpoint 4: adds table 00f5f55f50efb45a.zldbmt (478 lines). Level 3 uses polite words."
 }

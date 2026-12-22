@@ -5,21 +5,21 @@
     "lang":  "th",
     "level":  2,
     "name":  "Thai subtitles L2 (everyday words)",
-    "version":  "0.5.0",
+    "version":  "0.6.0",
     "gameBuild":  "any",
     "format":  "overlay-tsv-v1",
     "containsOriginalText":  false,
-    "entries":  1803,
+    "entries":  2281,
     "overlay":  {
                     "path":  "overlay.tsv",
-                    "size":  201460,
-                    "sha256":  "661b728d631a6fd11811dadd9ebb8ebcb985139a5b3d7d793f93b32632517487",
-                    "rows":  1803
+                    "size":  263363,
+                    "sha256":  "6159a0a7386599380816f770ad917efbb7ef1373e167e840c3baa38c30e16414",
+                    "rows":  2281
                 },
     "coverage":  {
-                     "translated":  1803,
+                     "translated":  2281,
                      "total":  323915,
-                     "percent":  0.5566
+                     "percent":  0.7042
                  },
-    "notes":  "Checkpoint 3: adds tables 003631a1446a7cb8.zldbmt (462 lines) and 00a6c933686942c9.zldbmt (325 lines). Level 2 uses everyday words, light profanity."
+    "notes":  "Checkpoint 4: adds table 00f5f55f50efb45a.zldbmt (478 lines). Level 2 uses everyday words."
 }
