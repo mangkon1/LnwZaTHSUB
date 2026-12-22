@@ -23,21 +23,23 @@ under non-hex names in the JSON export and are not addressable by overlays (see
 | pack | translated | total | percent |
 |---|---|---|---|
 | `th-menu` | 1,009 | 36,888 | 2.74% |
-| `th-sub-l1` / `l2` / `l3` | 2,281 | 323,915 | 0.70% |
-| `th-story-l1` / `l2` / `l3` (story000.rpf) | 175 | 253,811 | 0.07% |
+| `th-sub-l1` / `l2` / `l3` | 3,116 | 323,915 | 0.96% |
+| `th-story-l1` / `l2` / `l3` (story000.rpf) | 270 | 253,811 | 0.11% |
 
-Subtitle rows (2,281): 480 lines in dialogue table `000321b17c6ea590.zldbmt` (complete), 203 in
+Subtitle rows (3,116): 480 lines in dialogue table `000321b17c6ea590.zldbmt` (complete), 203 in
 `000e15194fb28fa7.zldbmt` (complete), 308 in `0010609ac46e069a.zldbmt` (complete), 462 in
-`003631a1446a7cb8.zldbmt` (worklist had 462 translatable rows of 468), 325 in
-`00a6c933686942c9.zldbmt` (complete), 478 in `00f5f55f50efb45a.zldbmt` (complete, 478 rows) and
-25 global-table prompt lines.
-Dialogue tables still at 0%: 1,108 of 1,114.
+`003631a1446a7cb8.zldbmt` (complete: 462/462 non-empty rows; the table has 468 entries, 6 are
+empty source strings), 325 in `00a6c933686942c9.zldbmt` (complete), 478 in
+`00f5f55f50efb45a.zldbmt` (complete), 452 in `01a3b20c5137700f.zldbmt` (complete), 383 lines
+across 161 small dialogue tables (1-5 lines each; complete) and 25 global-table prompt lines.
+Dialogue tables still at 0%: 946 of 1,114 (168 dialogue tables touched).
 
-Story rows (175): first 7 story000 tables at 3 levels (`0b98276edf8267bf`, `4b11d7f4fbab2875`,
-`545bb02e46256055`, `7246ae89d2bd2938`, `9faf07650373d09c`, `e56608870efbe031`,
-`eb9f32bfdc97903b`; 20-33 lines each). The other 1,220 story000 tables are at 0%.
+Story rows (270): 50 story000 tables at 3 levels — the first 7 tables (`0b98276edf8267bf`,
+`4b11d7f4fbab2875`, `545bb02e46256055`, `7246ae89d2bd2938`, `9faf07650373d09c`,
+`e56608870efbe031`, `eb9f32bfdc97903b`; 20-33 lines each) and 43 small tables (1-4 lines each,
+95 lines, checkpoint 4). The other 1,177 story000 tables are at 0%.
 Total known text: 577,726 strings (36,888 + 287,027 + 253,811).
-Total translated: 2,456 rows (1,009 menu + 2,281 dialogue + 175 story, each at 3 levels where applicable).
+Total translated: 4,395 rows (1,009 menu + 3,116 dialogue + 270 story, each at 3 levels where applicable).
 
 `packs/*/pack.json` (`coverage`) and `packs/index.json` always carry the live numbers.
 
@@ -119,10 +121,10 @@ Notes from testing:
 tools\lp-make-pack.ps1 -Kind menu -Id th-menu -Name 'Thai menu / UI' -Source translation\menu_ui.tsv `
   -Version 0.2.0 -TotalStrings 36888
 tools\lp-make-pack.ps1 -Kind subtitle -Id th-sub-l1 -Level 1 -Name 'Thai subtitles L1 (original)' `
-  -Source translation\subtitles_th.tsv -Version 0.6.0 -TotalStrings 323915
+  -Source translation\subtitles_th.tsv -Version 0.7.0 -TotalStrings 323915
 # ... th-sub-l2 (Level 2), th-sub-l3 (Level 3)
 tools\lp-make-pack.ps1 -Kind subtitle -Id th-story-l1 -Level 1 -Name 'Thai story subtitles L1 (original)' `
-  -Source translation\story_th.tsv -Version 0.1.0 -TotalStrings 253811
+  -Source translation\story_th.tsv -Version 0.2.0 -TotalStrings 253811
 # ... th-story-l2 (Level 2), th-story-l3 (Level 3)
 tools\lp-verify.ps1
 ```
@@ -179,16 +181,16 @@ first pass and then hand-edited per level (L1/L2/L3) without touching the pipeli
 
 ### Subtitle batches
 
-- 287,027 dialogue entries in 1,114 tables; 2,281 translated lines so far:
-  `000321b17c6ea590.zldbmt` 480/480, `000e15194fb28fa7.zldbmt` 203/203,
-  `0010609ac46e069a.zldbmt` 308/308, `003631a1446a7cb8.zldbmt` 462 rows translated (worklist
-  exported 462 rows from the 468-entry table), `00a6c933686942c9.zldbmt` 325/325,
-  `00f5f55f50efb45a.zldbmt` 478/478, plus 25 global
-  prompt lines in the subtitle packs.
+- 287,027 dialogue entries in 1,114 tables; 3,116 translated lines so far (168 dialogue tables
+  complete, 7 large ones: `000321b17c6ea590.zldbmt` 480/480, `000e15194fb28fa7.zldbmt` 203/203,
+  `0010609ac46e069a.zldbmt` 308/308, `003631a1446a7cb8.zldbmt` 462/462 non-empty (the table has
+  468 entries, 6 are empty source strings), `00a6c933686942c9.zldbmt` 325/325,
+  `00f5f55f50efb45a.zldbmt` 478/478, `01a3b20c5137700f.zldbmt` 452/452, plus 161 small tables
+  (1-5 lines each, 383 lines) and 25 global prompt lines in the subtitle packs).
 - Work in table-sized batches: export the English reference locally, translate L1/L2/L3 with
   `glossary_subs.tsv`, validate, rebuild the three packs, bump versions, commit.
-- Next tables (by size, from the English JSON): `01a3b20c5137700f.zldbmt` (452, worklist
-  already exported in scratch), then the rest of the 1,114 tables.
+- Next: the 76 remaining tables in the 6-10 row range, then 11-15 rows, and so on; 946 dialogue
+  tables are still at 0%.
 
 ### story000.rpf (Story extra)
 
@@ -223,12 +225,17 @@ first pass and then hand-edited per level (L1/L2/L3) without touching the pipeli
   `~o~word~s~` keeps the inner word translated in Thai, "In Spanish:" becomes a Thai `(สเปน) `
   prefix right after the `~t~` token, names are transliterated in Thai script only (no Latin
   letters in the Thai cells).
+- Checkpoint 4 (0.7.0 / story packs v0.2.0): 43 small story000 tables (1-4 lines each, 95 rows)
+  added -> 50 tables / 270 rows total (coverage 270/253,811 = 0.1064%). "In Spanish:" rows
+  without a `~t~` token take the Thai `(สเปน) ` prefix at the start of the line.
 - Known limits: the 3 named keys (`bc45` in `99bdfc7339dbed5e.zldbmt`, `hGs-` in
   `b5caa5e67a861181.zldbmt`, `upHk` in `f1a402e33724a65b.zldbmt`) are not addressable and are
-  skipped; the launcher (`LnwZaTH-LangPack.ps1`, `Get-LnwLpNeededIds`) does not select
-  `th-story-*` packs yet (forward-compatible: it only fetches `th-menu` + `th-sub-*`), so the
-  story packs are published for the pipeline and will be wired into the launcher later.
-- Next: remaining 1,220 story000 tables; export one table at a time with `lp-worklist.ps1`,
+  skipped. Since checkpoint 4 the launcher selects the story packs: `LnwZaTH-LangPack.ps1`
+  (`Get-LnwLpNeededIds`) asks for `th-story-lN` together with `th-sub-lN` whenever a Thai
+  subtitle level N is chosen, and the installed-pack status line shows `lang.pack_story`
+  ("Thai story L{n}" / "เนื้อเรื่องไทย ระดับ {n}"). Checked with the offline catalog and a
+  sandbox UI smoke (status line, `installed.json`, cached + staged files match `packs/index.json`).
+- Next: remaining 1,177 story000 tables; export one table at a time with `lp-worklist.ps1`,
   translate in chunks, validate with `lp-check-story.ps1`, rebuild the story packs and bump
   versions.
 

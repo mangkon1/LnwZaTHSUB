@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.0 — 2026-12-23
+
+- `th-sub-l1` / `l2` / `l3` v0.7.0: 2,281 -> 3,116 lines (0.96% of 323,915).
+  - `01a3b20c5137700f.zldbmt`: 0 -> 452/452 lines (table complete).
+  - 161 small dialogue tables (1-5 lines each): 0 -> 383 lines (complete).
+  - `003631a1446a7cb8.zldbmt` confirmed complete: 462/462 non-empty rows (the table has 468
+    entries, 6 are empty source strings, nothing to translate); other tables unchanged
+    (480 + 203 + 308 + 325 + 478 + 25 global prompt lines).
+  - 168 dialogue tables touched out of 1,114 (all complete); 946 still at 0%.
+- `th-story-l1` / `l2` / `l3` v0.2.0: 175 -> 270 lines (0.11% of 253,811).
+  - 43 small story000 tables (1-4 lines each): 0 -> 95 rows; 50 tables total; 1,177 tables still
+    at 0%.
+- Launcher wiring: `Get-LnwLpNeededIds` (LnwZaTH-LangPack.ps1) now selects `th-story-lN` together
+  with `th-sub-lN` for the chosen subtitle level; the installed-pack status line shows the new
+  `lang.pack_story` label ("Thai story L{n}" / "เนื้อเรื่องไทย ระดับ {n}"). Verified with the
+  offline catalog and a sandbox UI smoke (status line, `installed.json`, cached + staged files
+  match `packs/index.json`).
+- Docs: progress numbers, subtitle/story batch notes and launcher selection note.
+
 ## 0.6.0 — 2026-12-23
 
 - `th-sub-l1` / `l2` / `l3` v0.6.0: 1,803 -> 2,281 lines (0.70% of 323,915).

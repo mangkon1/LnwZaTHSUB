@@ -5,21 +5,21 @@
     "lang":  "th",
     "level":  1,
     "name":  "Thai subtitles L1 (original)",
-    "version":  "0.6.0",
+    "version":  "0.7.0",
     "gameBuild":  "any",
     "format":  "overlay-tsv-v1",
     "containsOriginalText":  false,
-    "entries":  2281,
+    "entries":  3116,
     "overlay":  {
                     "path":  "overlay.tsv",
-                    "size":  267779,
-                    "sha256":  "e8e329e25590e58a17a8022972bbec203eea579ba1185663d23d9399f90b5738",
-                    "rows":  2281
+                    "size":  350127,
+                    "sha256":  "85369d650571feb1b7d3b5686784cb927f6cdc9876218df686820363f09438c9",
+                    "rows":  3116
                 },
     "coverage":  {
-                     "translated":  2281,
+                     "translated":  3116,
                      "total":  323915,
-                     "percent":  0.7042
+                     "percent":  0.962
                  },
-    "notes":  "Checkpoint 4: adds table 00f5f55f50efb45a.zldbmt (478 lines). Level 1 keeps full original slang and profanity."
+    "notes":  "Checkpoint 4: adds table 01a3b20c5137700f.zldbmt (452 lines) and 161 small tables (383 lines); table 003631a1446a7cb8 complete (462/462 non-empty rows, 6 empty source strings). Level 1 keeps full original slang and profanity."
 }

@@ -10,7 +10,7 @@
   - `th-sub-l3` ระดับ 3 = คำสุภาพ (ไม่ใช้คำหยาบ)
 - ซับ "ภาษาเดิม" (อังกฤษ/ฝรั่งเศส/เยอรมัน/สเปน/บราซิล/เม็กซิโก/อิตาลี/โปแลนด์/รัสเซีย/ญี่ปุ่น/เกาหลี/จีนตัวย่อ/จีนตัวเต็ม) เป็นของตัวเกมอยู่แล้ว ไม่ต้องโหลด
 
-> สถานะตอนนี้เป็น **ชุด checkpoint**: เมนู 1,009 ข้อความ, ซับบทพูด 2,281 บรรทัด × 3 ระดับ (แปลครบ 6 ตาราง) และซับเนื้อเรื่อง (story000) 175 บรรทัด × 3 ระดับ (7 ตารางแรก) ดูตัวเลขล่าสุดใน `packs/index.json` และ `packs/*/pack.json` (`coverage`)
+> สถานะตอนนี้เป็น **ชุด checkpoint**: เมนู 1,009 ข้อความ, ซับบทพูด 3,116 บรรทัด × 3 ระดับ (แปลครบ 168 ตาราง + 25 บรรทัด global) และซับเนื้อเรื่อง (story000) 270 บรรทัด × 3 ระดับ (50 ตาราง) ดูตัวเลขล่าสุดใน `packs/index.json` และ `packs/*/pack.json` (`coverage`)
 
 ## วิธีใช้ (ผู้เล่น)
 
@@ -68,9 +68,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-import-mod.ps1 `
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-make-pack.ps1 -Kind menu -Id th-menu `
   -Name 'Thai menu / UI' -Source translation\menu_ui.tsv -Version 0.2.0 -TotalStrings 36888
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-make-pack.ps1 -Kind subtitle -Id th-sub-l1 -Level 1 `
-  -Name 'Thai subtitles L1 (original)' -Source translation\subtitles_th.tsv -Version 0.5.0 -TotalStrings 323915
+  -Name 'Thai subtitles L1 (original)' -Source translation\subtitles_th.tsv -Version 0.7.0 -TotalStrings 323915
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-make-pack.ps1 -Kind subtitle -Id th-story-l1 -Level 1 `
-  -Name 'Thai story subtitles L1 (original)' -Source translation\story_th.tsv -Version 0.1.0 -TotalStrings 253811
+  -Name 'Thai story subtitles L1 (original)' -Source translation\story_th.tsv -Version 0.2.0 -TotalStrings 253811
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-verify.ps1
 
 # 6) commit + push (raw.githubusercontent.com ให้บริการไฟล์จาก branch main)
@@ -82,7 +82,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-verify.ps1
 
 - **ฟอนต์ไทยในเกม**: คลังฟอนต์ของตัวเกม (6 ชุด) ไม่มีอักษรไทย แต่ทดสอบแล้วว่าเพิ่ม glyph ไทยเข้าไปในฟอนต์เดิมได้ (Private Use Area + ฟอนต์ SIL OFL) และเกมแสดงข้อความไทยได้จริงในเมนูหยุดเกม — ไฟล์ฟอนต์/ archive ที่ build แล้วไม่เก็บในคลังนี้ (ดู [docs/fonts-and-limits.md](docs/fonts-and-limits.md))
 - **mod loader**: การแก้ข้อความในเกมต้องประกอบ `data.rpf` ใหม่ (~481 MB) และใช้ mod loader ของเครื่องมือ Vicerpf — คลังนี้ไม่เก็บไฟล์นั้น
-- **ข้อความเต็ม**: ข้อความซับทั้งเกมมี ~323,915 ข้อความ (1,114 ตาราง) + global 36,888 ป้าย + story000 อีก ~253,811 ข้อความ; ตอนนี้แปลแล้ว 2,281 ข้อความ (6 ตาราง) + story000 175 ข้อความ (7 ตาราง) ยังต้องแปลต่อเป็นรอบ ๆ (แพ็ก `th-story-*` ยังไม่ถูกเลือกโดย Launcher ในตอนนี้)
+- **ข้อความเต็ม**: ข้อความซับทั้งเกมมี ~323,915 ข้อความ (1,114 ตาราง) + global 36,888 ป้าย + story000 อีก ~253,811 ข้อความ; ตอนนี้แปลแล้ว 3,116 ข้อความ (168 ตาราง + global 25) + story000 270 ข้อความ (50 ตาราง) ยังต้องแปลต่อเป็นรอบ ๆ (Launcher เลือกแพ็ก `th-sub-*` และ `th-story-*` ตามระดับซับที่เลือกให้อัตโนมัติแล้ว)
 - **ลิขสิทธิ์**: คลังนี้ไม่เก็บข้อความอังกฤษต้นฉบับ เก็บเฉพาะคำแปลที่ผูกกับคีย์แฮช ดู [docs/legal.md](docs/legal.md)
 
 English version: [README.en.md](README.en.md)

@@ -29,16 +29,16 @@
                       "lang":  "th",
                       "level":  1,
                       "name":  "Thai story subtitles L1 (original)",
-                      "version":  "0.1.0",
-                      "entries":  175,
+                      "version":  "0.2.0",
+                      "entries":  270,
                       "path":  "packs/th-story-l1",
-                      "manifestSize":  850,
-                      "manifestSha256":  "ef5af6b2fa02ddd099bf099149a798b3b13141f72bbce6dd35abb77817116a9b",
+                      "manifestSize":  883,
+                      "manifestSha256":  "893987217f9d865cf475c38bd016605390ce5f0991c5d048669148d0a42668c7",
                       "files":  [
                                     {
                                         "path":  "packs/th-story-l1/overlay.tsv",
-                                        "size":  27259,
-                                        "sha256":  "40fe2868cb890cdcb0bff8a53ae2d19da8e70056e87a6d7a460ce312d146ed6c"
+                                        "size":  38156,
+                                        "sha256":  "0f9005bb351307669b508ab11b3108cb5dafef936072488b05b001109607444b"
                                     }
                                 ]
                   },
@@ -48,16 +48,16 @@
                       "lang":  "th",
                       "level":  2,
                       "name":  "Thai story subtitles L2 (everyday words)",
-                      "version":  "0.1.0",
-                      "entries":  175,
+                      "version":  "0.2.0",
+                      "entries":  270,
                       "path":  "packs/th-story-l2",
-                      "manifestSize":  856,
-                      "manifestSha256":  "c635ae3950c37b2a3f75164b12409c606420b1e70f62b67d27d088a0005ba198",
+                      "manifestSize":  869,
+                      "manifestSha256":  "d58239652b9f53c8c582b810469644b4dddb81011a449492e91bb220b4d58ab9",
                       "files":  [
                                     {
                                         "path":  "packs/th-story-l2/overlay.tsv",
-                                        "size":  27197,
-                                        "sha256":  "030d186048f9a482843110ed12c4fe20b358df876beb74f91547258a0427183a"
+                                        "size":  37811,
+                                        "sha256":  "94f8c5bcab7edfdd950e4cf73e47894d9539c365cb76555c7bb89ec37938df1a"
                                     }
                                 ]
                   },
@@ -67,16 +67,16 @@
                       "lang":  "th",
                       "level":  3,
                       "name":  "Thai story subtitles L3 (polite words)",
-                      "version":  "0.1.0",
-                      "entries":  175,
+                      "version":  "0.2.0",
+                      "entries":  270,
                       "path":  "packs/th-story-l3",
-                      "manifestSize":  854,
-                      "manifestSha256":  "806cb10aac4af42508e2e2b3283fb176c45eabafe6f462ef74d54f7bb69cc45d",
+                      "manifestSize":  865,
+                      "manifestSha256":  "7307c9e884ca69e7bfd07d4d6257ad57528c9782e35581359d25aac292c3583b",
                       "files":  [
                                     {
                                         "path":  "packs/th-story-l3/overlay.tsv",
-                                        "size":  30551,
-                                        "sha256":  "b4e7f29f7213e2be9b85de15cdd9de7f34c00c33323ced9518e14bb505393d56"
+                                        "size":  42760,
+                                        "sha256":  "9df0409b062c100ca89aef1070cbde8a0e100bb9a6f5029ffd585404f6e0442f"
                                     }
                                 ]
                   },
@@ -86,16 +86,16 @@
                       "lang":  "th",
                       "level":  1,
                       "name":  "Thai subtitles L1 (original)",
-                      "version":  "0.6.0",
-                      "entries":  2281,
+                      "version":  "0.7.0",
+                      "entries":  3116,
                       "path":  "packs/th-sub-l1",
-                      "manifestSize":  856,
-                      "manifestSha256":  "bf1c9106b632adad8b2638df4b40cb4bd7166951dd2b84cb58c65b9c68418942",
+                      "manifestSize":  970,
+                      "manifestSha256":  "99a89d7b708968f29a8b22fb46d32dc72b33b0f17215b44f469045c4ac2e3361",
                       "files":  [
                                     {
                                         "path":  "packs/th-sub-l1/overlay.tsv",
-                                        "size":  267779,
-                                        "sha256":  "e8e329e25590e58a17a8022972bbec203eea579ba1185663d23d9399f90b5738"
+                                        "size":  350127,
+                                        "sha256":  "85369d650571feb1b7d3b5686784cb927f6cdc9876218df686820363f09438c9"
                                     }
                                 ]
                   },
@@ -105,16 +105,16 @@
                       "lang":  "th",
                       "level":  2,
                       "name":  "Thai subtitles L2 (everyday words)",
-                      "version":  "0.6.0",
-                      "entries":  2281,
+                      "version":  "0.7.0",
+                      "entries":  3116,
                       "path":  "packs/th-sub-l2",
-                      "manifestSize":  842,
-                      "manifestSha256":  "2798c027cc5e4d9cc5a0cb292dd53d05a4d2605be09e4a2fc3040cabb8f2fcf6",
+                      "manifestSize":  956,
+                      "manifestSha256":  "efd206dcf9e290bcdde0e3690e815a406bbdc42c22c212c7b87c2b52ec81e38d",
                       "files":  [
                                     {
                                         "path":  "packs/th-sub-l2/overlay.tsv",
-                                        "size":  263363,
-                                        "sha256":  "6159a0a7386599380816f770ad917efbb7ef1373e167e840c3baa38c30e16414"
+                                        "size":  346227,
+                                        "sha256":  "59a496db048170eed66952d0a9a268aa228eb36f21cf8ca4ad0c32229f9e09b6"
                                     }
                                 ]
                   },
@@ -124,16 +124,16 @@
                       "lang":  "th",
                       "level":  3,
                       "name":  "Thai subtitles L3 (polite words)",
-                      "version":  "0.6.0",
-                      "entries":  2281,
+                      "version":  "0.7.0",
+                      "entries":  3116,
                       "path":  "packs/th-sub-l3",
-                      "manifestSize":  838,
-                      "manifestSha256":  "c70f839427cadd7f56557c40d7019f3f62adfdccf08a64a8a3d034f2cc9bb030",
+                      "manifestSize":  952,
+                      "manifestSha256":  "438c0cbf57a0549483c4ee722c9ffd65bfe2362b80e2ffce01c5426ff947cccb",
                       "files":  [
                                     {
                                         "path":  "packs/th-sub-l3/overlay.tsv",
-                                        "size":  309403,
-                                        "sha256":  "c08a96b9caad5e1cc7d132e04288456443f35ad66198c1dec90fab78eb577aa4"
+                                        "size":  411555,
+                                        "sha256":  "2a2d18d84468fe05ae697ed42d33abbf2d83777d5e2343d4fbca6af8381061b8"
                                     }
                                 ]
                   }

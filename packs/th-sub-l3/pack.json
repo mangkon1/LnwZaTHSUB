@@ -5,21 +5,21 @@
     "lang":  "th",
     "level":  3,
     "name":  "Thai subtitles L3 (polite words)",
-    "version":  "0.6.0",
+    "version":  "0.7.0",
     "gameBuild":  "any",
     "format":  "overlay-tsv-v1",
     "containsOriginalText":  false,
-    "entries":  2281,
+    "entries":  3116,
     "overlay":  {
                     "path":  "overlay.tsv",
-                    "size":  309403,
-                    "sha256":  "c08a96b9caad5e1cc7d132e04288456443f35ad66198c1dec90fab78eb577aa4",
-                    "rows":  2281
+                    "size":  411555,
+                    "sha256":  "2a2d18d84468fe05ae697ed42d33abbf2d83777d5e2343d4fbca6af8381061b8",
+                    "rows":  3116
                 },
     "coverage":  {
-                     "translated":  2281,
+                     "translated":  3116,
                      "total":  323915,
-                     "percent":  0.7042
+                     "percent":  0.962
                  },
-    "notes":  "Checkpoint 4: adds table 00f5f55f50efb45a.zldbmt (478 lines). Level 3 uses polite words."
+    "notes":  "Checkpoint 4: adds table 01a3b20c5137700f.zldbmt (452 lines) and 161 small tables (383 lines); table 003631a1446a7cb8 complete (462/462 non-empty rows, 6 empty source strings). Level 3 uses polite words."
 }

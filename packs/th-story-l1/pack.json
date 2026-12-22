@@ -5,21 +5,21 @@
     "lang":  "th",
     "level":  1,
     "name":  "Thai story subtitles L1 (original)",
-    "version":  "0.1.0",
+    "version":  "0.2.0",
     "gameBuild":  "any",
     "format":  "overlay-tsv-v1",
     "containsOriginalText":  false,
-    "entries":  175,
+    "entries":  270,
     "overlay":  {
                     "path":  "overlay.tsv",
-                    "size":  27259,
-                    "sha256":  "40fe2868cb890cdcb0bff8a53ae2d19da8e70056e87a6d7a460ce312d146ed6c",
-                    "rows":  175
+                    "size":  38156,
+                    "sha256":  "0f9005bb351307669b508ab11b3108cb5dafef936072488b05b001109607444b",
+                    "rows":  270
                 },
     "coverage":  {
-                     "translated":  175,
+                     "translated":  270,
                      "total":  253811,
-                     "percent":  0.0689
+                     "percent":  0.1064
                  },
-    "notes":  "Checkpoint 3 start: first story-dialogue batch, 7 tables / 175 lines (th-story source story_th.tsv)."
+    "notes":  "Checkpoint 4: adds 43 small story000 tables (95 lines), 50 tables / 270 lines total. Level 1 keeps full original slang and profanity."
 }
