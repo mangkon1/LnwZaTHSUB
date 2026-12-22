@@ -10,7 +10,7 @@ never modified. Work on copies; write outputs to a scratch folder such as `D:\tm
 |---|---|---|---|
 | Menu / UI / settings / HUD / pause / errors | `global` table `0691181643bace08.zldbmt` (in `data.rpf`) | 36,888 | menus, settings names + descriptions, buttons, short prompts |
 | Dialogue / subtitles | `american_final.rpf` → nested `8410e9bb60b98d7e.rpf`, 1,114 `.zldbmt` tables (largest: `000321b17c6ea590.zldbmt`, 480 lines) | 287,027 | spoken lines, mission text |
-| Story extra | `pack\story000\story000.rpf` (~20 GB archive) | not exported yet | additional strings for story mode |
+| Story extra | `pack\story000\story000.rpf` (~20 GB archive) | 253,811 entries in the English archive (1,227 tables) | additional strings for story mode |
 
 Full PO export of one language: 323,915 entries (36,888 global + 287,027 dialogue). Only the
 `american` PO is needed as the base for Thai builds (msgctxt/msgid stay identical across
@@ -23,11 +23,13 @@ under non-hex names in the JSON export and are not addressable by overlays (see
 | pack | translated | total | percent |
 |---|---|---|---|
 | `th-menu` | 1,009 | 36,888 | 2.74% |
-| `th-sub-l1` / `l2` / `l3` | 91 | 323,915 | 0.028% |
-| story extra (`story000.rpf`) | 0 | not exported | — |
+| `th-sub-l1` / `l2` / `l3` | 1,016 | 323,915 | 0.31% |
+| story extra (`story000.rpf`, English archive) | 0 | 253,811 | 0% |
 
-Subtitle rows: 66 lines in dialogue table `000321b17c6ea590.zldbmt` (7 in the starter set + 59 in
-batch 1) and 25 global-table prompt lines. Dialogue tables still at 0%: 1,113 of 1,114.
+Subtitle rows: 480 lines in dialogue table `000321b17c6ea590.zldbmt` (complete), 203 lines in
+`000e15194fb28fa7.zldbmt` (complete), 308 lines in `0010609ac46e069a.zldbmt` (complete) and
+25 global-table prompt lines. Dialogue tables still at 0%: 1,111 of 1,114.
+Total known text: 577,726 strings (36,888 + 287,027 + 253,811).
 
 `packs/*/pack.json` (`coverage`) and `packs/index.json` always carry the live numbers.
 
@@ -103,6 +105,12 @@ tools\lp-verify.ps1
 `lp-verify.ps1` re-hashes everything, checks counts, ids, `containsOriginalText == false`,
 and that every subtitle row contains Thai script. Exit code 1 on mismatch.
 
+Note (0.4.0): the line-break check in `lp-make-pack.ps1` used a single-quoted regex
+(`'[`r`n]'`), which in PowerShell matches the literal letters `r` and `n`, so any row containing
+them (e.g. "Pester") was rejected as "text contains a line break". It now uses a double-quoted
+regex (`"[`r`n]"`). Keep this in mind for other tools: backtick escapes are not processed inside
+single-quoted strings.
+
 ## 6. Publish
 
 Commit `packs/`, `translation/` and `docs/` to `main` of `mangkon1/LnwZaTHSUB`.
@@ -138,13 +146,41 @@ first pass and then hand-edited per level (L1/L2/L3) without touching the pipeli
 
 ### Subtitle batches
 
-- 287,027 dialogue entries in 1,114 tables; 66 translated so far (`000321b17c6ea590.zldbmt`:
-  66/480 lines) plus 25 global prompt lines in the subtitle packs.
+- 287,027 dialogue entries in 1,114 tables; 1,016 translated lines so far:
+  `000321b17c6ea590.zldbmt` 480/480, `000e15194fb28fa7.zldbmt` 203/203,
+  `0010609ac46e069a.zldbmt` 308/308, plus 25 global prompt lines in the subtitle packs.
 - Work in table-sized batches: export the English reference locally, translate L1/L2/L3 with
   `glossary_subs.tsv`, validate, rebuild the three packs, bump versions, commit.
-- `pack\story000\story000.rpf` (20 GB) has not been listed/exported yet: a 90 s `ls` attempt did
-  not finish, so it needs a dedicated read-only listing/export pass (e.g. an `index` build)
-  before its tables can be counted or translated.
+- Next tables (by size, from the English JSON): `003631a1446a7cb8.zldbmt` (468),
+  `00a6c933686942c9.zldbmt` (325), `00f5f55f50efb45a.zldbmt` (478),
+  `01a3b20c5137700f.zldbmt` (452), then the rest of the 1,114 tables.
+
+### story000.rpf (Story extra)
+
+- `ls -r` on the archive works (about 11 s, 160,082 lines); slower once because of a 90 s tool
+  timeout. Layout: `story000.rpf/<16hex>.rpf/<16hex>.zldbmt` (depth 3); 15,951 `.zldbmt` files.
+- There are 13 language archives, each with the same 1,227 `.zldbmt` tables. English is
+  `4c1f373f979f756c.rpf`; others: `0405099303746447` zh-Hans, `05a2dcbe4c0a0b53` zh-Hant,
+  `1dfdafd547a8b675` es-ES, `39cfba6b4cf5028e` es-MX, `4e7045bf72e7a731` pt-BR,
+  `5141cd1de39048d8` ko, `8fefaa5512dd40a1` it, `bb0a680f74cbc517` fr,
+  `d1b5e9e495077cef` de, `d297daa4fe93e1f8` ja, `eaa7edd666888de9` pl, `ec97d654b1df3e44` ru.
+- Export: `vicerpf convert "<game>\pack\story000\story000.rpf\<arch>.rpf" -o <out>` with a
+  nested path writes `<out>/story000.rpf/<arch>.rpf/<table>.zldbmt.json`
+  (`vicerpf cat` returns raw binary, not JSON). The English export is done locally (1,227 JSON
+  files, ~17 MB) at `D:\tmp\p1work\s0\json_en\story000.rpf\4c1f373f979f756c.rpf\` (not committed,
+  contains original text).
+- Size: 253,811 entries (253,808 hex keys + 3 named keys `bc45`, `hGs-`, `upHk` that overlays
+  cannot address); 249,858 non-empty values; largest table `99bdfc7339dbed5e.zldbmt` (15,200
+  lines); 630 tables have 100+ lines.
+- Markup: 26,996 values carry tilde tokens that must be preserved exactly: `~sl:#:#~` (26,362),
+  `~sl:#~` (16,028), `~tone~` (4,429), `~t~` (3,001), `~n~` (2,088), `~m~` (2,087), `~rp~` (161),
+  `~BLIP_EMOJI_*~`, `~lr:#~`, `~o~`, `~s~`, `~COLOR_PURPLE~`, `~lr:#:#~` and others.
+  Note: `lp-check-keys.ps1` placeholder regex (`~[A-Za-z0-9_]+~`) does not cover tokens with
+  `:` or `#` such as `~sl:1.38~` / `~sl:#:#~`; there is no PO for story000 either, so a QA
+  script with a wider token regex (e.g. `~[^~\s]{1,40}~`) is needed before validating story rows.
+- Worklist: `tools\lp-worklist.ps1 -JsonDir <json_en>\story000.rpf\4c1f373f979f756c.rpf -Table <name>`
+  (the tool reads all `*.json` in the directory; keep story rows in a separate file until the
+  validation tooling is extended).
 
 ### Font cluster map
 

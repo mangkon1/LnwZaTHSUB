@@ -12,7 +12,8 @@ Thai text** — never the game's original English text.
 - The game's own languages (English, French, German, Spanish, Brazilian, Mexican, Italian,
   Polish, Russian, Japanese, Korean, Simplified/Traditional Chinese) are built in — no download needed.
 
-> Current status is a **starter set**: 1,009 menu strings and 91 dialogue lines × 3 levels.
+> Current status is a **checkpoint set**: 1,009 menu strings and 1,016 dialogue lines × 3 levels
+> (3 dialogue tables complete).
 > See `packs/index.json` and `packs/*/pack.json` (`coverage`) for the exact numbers.
 
 ## For players
@@ -40,7 +41,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-import-mod.ps1 `
   -Po out\american_th_sub_l2.po -ModDir D:\tmp\lp-test\mod-sub-l2
 # 5) Rebuild packs, refresh the index, verify
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-make-pack.ps1 -Kind subtitle -Id th-sub-l2 -Level 2 `
-  -Name 'Thai subtitles L2 (everyday)' -Source translation\subtitles_th.tsv -Version 0.2.0 -TotalStrings 323915
+  -Name 'Thai subtitles L2 (everyday words)' -Source translation\subtitles_th.tsv -Version 0.4.0 -TotalStrings 323915
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-verify.ps1
 ```
 

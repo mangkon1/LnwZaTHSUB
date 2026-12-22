@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 — 2026-12-23
+
+- `th-sub-l1` / `l2` / `l3` v0.4.0: 91 -> 1,016 lines (0.31% of 323,915).
+  - `000321b17c6ea590.zldbmt`: 66 -> 480/480 lines (table complete).
+  - `000e15194fb28fa7.zldbmt`: 0 -> 203/203 lines (table complete).
+  - `0010609ac46e069a.zldbmt`: 0 -> 308/308 lines (table complete).
+  - global prompt lines: 25 (unchanged).
+- `tools/lp-make-pack.ps1`: fixed the line-break check — the single-quoted regex matched the
+  letters `r` and `n` literally, so any text containing them (e.g. "Pester") was rejected;
+  the regex is now double-quoted.
+- Docs: story000.rpf listing/export facts (13 language archives, 1,227 tables each, English
+  archive `4c1f373f979f756c.rpf`, 253,811 entries, markup tokens such as `~sl:1.38~`) and
+  updated progress numbers.
+
 ## 0.2.0 — 2026-12-23
 
 - `th-menu` v0.2.0: expanded from 213 to 1,009 menu/UI labels (369 distinct Thai labels) —

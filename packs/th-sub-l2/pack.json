@@ -5,21 +5,21 @@
     "lang":  "th",
     "level":  2,
     "name":  "Thai subtitles L2 (everyday words)",
-    "version":  "0.2.0",
+    "version":  "0.4.0",
     "gameBuild":  "any",
     "format":  "overlay-tsv-v1",
     "containsOriginalText":  false,
-    "entries":  91,
+    "entries":  1016,
     "overlay":  {
                     "path":  "overlay.tsv",
-                    "size":  9758,
-                    "sha256":  "9dbe8f01c6664aa2e44649abd1b7e75672beaacaf626817644958dad4d3e3e69",
-                    "rows":  91
+                    "size":  121171,
+                    "sha256":  "77f518c21bcc5f5f9ca4b4e559f1ef6754a4a2c5e046b589e51e12be4f654044",
+                    "rows":  1016
                 },
     "coverage":  {
-                     "translated":  91,
+                     "translated":  1016,
                      "total":  323915,
-                     "percent":  0.0281
+                     "percent":  0.3137
                  },
-    "notes":  "Everyday translation batch 1: 59 more dialogue lines in table 000321b17c6ea590.zldbmt (level 2 uses everyday words)."
+    "notes":  "Checkpoint 2: tables 000321b17c6ea590.zldbmt (480 lines), 000e15194fb28fa7.zldbmt (203 lines) and 0010609ac46e069a.zldbmt (308 lines) fully translated. Level 2 keeps everyday polite-free street Thai."
 }

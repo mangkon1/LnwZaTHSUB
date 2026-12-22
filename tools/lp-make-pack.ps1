@@ -43,7 +43,7 @@ foreach ($row in $sorted) {
         if (-not $text) { throw ("line {0}: level {1} text is empty for {2}" -f $row.LineNo, $Level, $key) }
     }
     if ($text.Contains("`t")) { throw ("line {0}: text contains a tab" -f $row.LineNo) }
-    if ($text -match '[`r`n]') { throw ("line {0}: text contains a line break" -f $row.LineNo) }
+    if ($text -match "[`r`n]") { throw ("line {0}: text contains a line break" -f $row.LineNo) }
     [void]$outLines.Add(($row.Table + "`t" + $row.Hash + "`t" + $text))
 }
 
