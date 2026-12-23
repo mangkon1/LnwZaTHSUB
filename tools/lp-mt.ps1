@@ -23,6 +23,13 @@
 #     columns are requested, checked and filled, the other columns stay empty for a later pass.
 #     -L1StrictProfanity adds a fidelity check on L1: when the English source contains a swear word the
 #     Thai L1 line must contain real Thai profanity (no softened euphemism), else reason 'prof-L1'.
+#   - -Engine google sends each batch of unique lines to Google Cloud Translation v2 (NMT) in one
+#     request; it needs an API key from the env var GOOGLE_TRANSLATE_API_KEY or -GoogleKeyFile <local
+#     file> (never commit it; -GoogleKey exists for one-off use). One level per run (-Levels L1/L2/L3);
+#     the same checker validates every line and rejects go to <Out>.rejected.tsv as usual.
+#   - -Engine hybrid = google first for the whole batch, then every line that fails the checker
+#     (prof-L1, token, latin, ...) is translated again with the local typhoon engine in the same run,
+#     so the accepted rows still obey the full L1 rules (needs -RulesFile).
 #
 # All files written or read here contain original game text or translations: keep them under a local
 # scratch folder (e.g. D:\tmp\...), never inside this repository.
@@ -35,11 +42,14 @@
 param(
     [Parameter(Mandatory = $true)][string]$Worklist,
     [Parameter(Mandatory = $true)][string]$Out,
-    [ValidateSet('chat', 'typhoon')][string]$Engine = 'chat',
+    [ValidateSet('chat', 'typhoon', 'google', 'hybrid')][string]$Engine = 'chat',
     [string]$RulesFile = '',
     [string]$GlossaryFile = '',
     [string]$Endpoint = '',
     [string]$Model = '',
+    [string]$GoogleKey = '',
+    [string]$GoogleKeyFile = '',
+    [string]$GoogleEndpoint = '',
     [int]$BatchSize = 10,
     [int]$MaxLines = 0,
     [int]$Start = 0,
@@ -68,14 +78,31 @@ if ($script:selLevels.Count -eq 0) { throw ("bad Levels '" + $Levels + "' (use a
 $script:strictL1Prof = [bool]$L1StrictProfanity
 
 if (-not (Test-Path -LiteralPath $Worklist)) { throw ("Worklist not found: " + $Worklist) }
-if ($BatchSize -lt 1 -or $BatchSize -gt 30) { throw 'BatchSize must be 1..30' }
+$usesTyphoon = ($Engine -eq 'typhoon' -or $Engine -eq 'hybrid')
+$usesGoogle = ($Engine -eq 'google' -or $Engine -eq 'hybrid')
+$maxBatch = 30
+if ($usesGoogle) { $maxBatch = 128 }
+if ($BatchSize -lt 1 -or $BatchSize -gt $maxBatch) { throw ("BatchSize must be 1.." + $maxBatch) }
+if ($usesGoogle -and -not $PSBoundParameters.ContainsKey('BatchSize')) { $BatchSize = 100 }
+if ($usesGoogle -and $script:selLevels.Count -ne 1) { throw 'google/hybrid engine translates one level per run: pass -Levels L1 (or L2 / L3)' }
 if (-not $GlossaryFile) { $GlossaryFile = Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'translation') 'glossary_subs.tsv' }
-if ($Engine -eq 'typhoon') {
+if ($usesGoogle) {
+    if (-not $GoogleKey) { $GoogleKey = [Environment]::GetEnvironmentVariable('GOOGLE_TRANSLATE_API_KEY') }
+    if (-not $GoogleKey -and $GoogleKeyFile) {
+        if (-not (Test-Path -LiteralPath $GoogleKeyFile)) { throw ("Google key file not found: " + $GoogleKeyFile) }
+        $GoogleKey = ([IO.File]::ReadAllText($GoogleKeyFile)).Trim()
+    }
+    if (-not $GoogleKey) { throw 'Google engine needs an API key: set env GOOGLE_TRANSLATE_API_KEY or pass -GoogleKeyFile <local file> (keep it out of git)' }
+    $script:googleKey = $GoogleKey
+    if (-not $GoogleEndpoint) { $GoogleEndpoint = 'https://translation.googleapis.com/language/translate/v2' }
+    $script:googleUrl = $GoogleEndpoint + '?key=' + [Uri]::EscapeDataString($GoogleKey)
+}
+if ($usesTyphoon) {
     if (-not $Endpoint) { $Endpoint = 'http://127.0.0.1:11434/v1/chat/completions' }
     if (-not $Model) { $Model = 'scb10x/typhoon-translate1.5-4b' }
     if (-not $RulesFile) { throw 'RulesFile is required for -Engine typhoon (level<TAB>rules TSV, newlines written as \n)' }
     if (-not (Test-Path -LiteralPath $RulesFile)) { throw ("Rules file not found: " + $RulesFile) }
-} else {
+} elseif (-not $usesGoogle) {
     if (-not $Endpoint) { $Endpoint = 'https://text.pollinations.ai/openai' }
     if (-not $Model) { $Model = 'openai' }
 }
@@ -88,7 +115,7 @@ if (-not $NoGlossary -and $Engine -eq 'chat') {
 }
 # Thai prompt rules for the local engine stay in a local scratch TSV (never in the repo): level<TAB>rules.
 $tyRules = @{}
-if ($Engine -eq 'typhoon') {
+if ($usesTyphoon) {
     foreach ($ln in [IO.File]::ReadAllLines($RulesFile, $enc)) {
         if (-not $ln.Trim() -or $ln.StartsWith('level')) { continue }
         $p = $ln.Split("`t")
@@ -356,6 +383,54 @@ function Invoke-MtTyphoon([string]$En, [string]$Lvl, [string]$Hint = '') {
     return $null
 }
 
+# --- google cloud translation request: one batch of unique plain lines, one target level ----------
+# Returns a hashtable english -> thai text. Throws on failure (fatal HTTP 400/401/403 stops at once).
+function Invoke-MtGoogle([string[]]$Texts) {
+    $map = @{}
+    if (-not $Texts -or $Texts.Count -eq 0) { return $map }
+    $body = @{ q = @($Texts); source = 'en'; target = 'th'; format = 'text' } | ConvertTo-Json -Depth 5 -Compress
+    $bytes = [Text.Encoding]::UTF8.GetBytes($body)
+    $lastErr = ''
+    for ($attempt = 1; $attempt -le $MaxRetries; $attempt++) {
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        try {
+            $resp = Invoke-WebRequest -Uri $script:googleUrl -Method Post -ContentType 'application/json; charset=utf-8' -Body $bytes -UseBasicParsing -TimeoutSec $TimeoutSec
+            $sw.Stop()
+            $jr = $resp.Content | ConvertFrom-Json
+            $tr = @($jr.data.translations)
+            if ($tr.Count -ne $Texts.Count) { throw ("unexpected translation count " + $tr.Count + "/" + $Texts.Count) }
+            for ($i = 0; $i -lt $Texts.Count; $i++) {
+                $tt = [string]$tr[$i].translatedText
+                $tt = [System.Net.WebUtility]::HtmlDecode($tt).Trim()
+                $map[$Texts[$i]] = $tt
+            }
+            $script:httpReqs = $script:httpReqs + 1
+            $script:lastSec = [Math]::Round($sw.Elapsed.TotalSeconds, 2)
+            $script:lastFinish = 'stop'
+            $script:lastModel = 'google-nmt'
+            return $map
+        } catch {
+            $sw.Stop()
+            $msg = [string]$_.Exception.Message
+            $code = 0
+            $r = $_.Exception.Response
+            if ($r) { try { $code = [int]$r.StatusCode } catch { $code = 0 } }
+            if ($script:googleKey) {
+                $msg = $msg.Replace($script:googleKey, '***')
+                $msg = $msg.Replace([Uri]::EscapeDataString($script:googleKey), '***')
+            }
+            if ($msg.Length -gt 140) { $msg = $msg.Substring(0, 140) }
+            if ($code -eq 400 -or $code -eq 401 -or $code -eq 403) {
+                throw ("Google translation request rejected (HTTP " + $code + "): " + $msg + " - check the API key, Cloud Translation API enablement and billing")
+            }
+            $lastErr = $msg
+            if ($attempt -lt $MaxRetries) { Start-Sleep -Seconds ([Math]::Min($RetryDelaySec * $attempt, 30)) }
+        }
+    }
+    $script:lastErr = $lastErr
+    throw ("Google translation request failed after retries: " + $lastErr)
+}
+
 # --- main loop ------------------------------------------------------------------------------------
 $accepted = 0
 $rejected = 0
@@ -408,6 +483,64 @@ while ($pos -lt $total) {
                 $l1 = ''; $l2 = ''; $l3 = ''
                 if ($null -ne $t) { $l1 = ([string]$t.L1).Trim(); $l2 = ([string]$t.L2).Trim(); $l3 = ([string]$t.L3).Trim() }
                 [void]$rejSb.Append($row.Key + "`t" + $why + "`t" + $l1 + "`t" + $l2 + "`t" + $l3 + "`n")
+                $rejected++
+                if (-not $badByReason.ContainsKey($why)) { $badByReason[$why] = 0 }
+                $badByReason[$why] = $badByReason[$why] + 1
+            }
+        }
+        $requests = $script:httpReqs
+    } elseif ($usesGoogle) {
+        # google cloud translation: one request for all unique lines of the batch, then the checker.
+        # hybrid: any line that fails the checker is retried with the local typhoon engine here.
+        $uniq = New-Object System.Collections.ArrayList
+        $uniqSeen = @{}
+        for ($k = 0; $k -lt $batch.Count; $k++) {
+            $en = [string]$batch[$k].En
+            if (-not $uniqSeen.ContainsKey($en)) { $uniqSeen[$en] = $true; [void]$uniq.Add($en) }
+        }
+        $gmap = @{}
+        try { $gmap = Invoke-MtGoogle ([string[]]$uniq.ToArray()) } catch { Write-Output ("lp-mt: " + $_.Exception.Message); exit 1 }
+        $selLvl = $script:selLevels[0]
+        $cache = @{}
+        foreach ($row in $batch) {
+            $en = [string]$row.En
+            $t = @{ L1 = ''; L2 = ''; L3 = '' }
+            $why = 'no-response'
+            if ($gmap.ContainsKey($en)) {
+                $t[$selLvl] = [string]$gmap[$en]
+                $why = Test-MtRow $en ([string]$t.L1) ([string]$t.L2) ([string]$t.L3)
+            }
+            if ($why -ne '' -and $Engine -eq 'hybrid' -and $why -ne 'spanish-line') {
+                $h = $null
+                if ($cache.ContainsKey($en)) { $h = $cache[$en] }
+                for ($round = 1; $round -le $MaxRounds; $round++) {
+                    if ($null -ne $h) {
+                        $why = Test-MtRow $en ([string]$h.L1) ([string]$h.L2) ([string]$h.L3)
+                        if ($why -eq '') { break }
+                    }
+                    if ($why -eq 'spanish-line') { break }
+                    $h = @{ L1 = ''; L2 = ''; L3 = '' }
+                    $okAll = $true
+                    $hint = ''
+                    if ($round -gt 1) {
+                        $hint = 'IMPORTANT: the previous answer was rejected (' + $why + '). Return only one Thai translation line. Keep every swear word at full force with real Thai profanity (never soften or drop it), no Latin letters, no notes.'
+                    }
+                    foreach ($lvl in $script:selLevels) {
+                        $txt = Invoke-MtTyphoon $en $lvl $hint
+                        if ($null -eq $txt) { $okAll = $false } else { $h[$lvl] = [string]$txt }
+                    }
+                    if (-not $okAll) { $why = 'no-response' } else { $why = Test-MtRow $en ([string]$h.L1) ([string]$h.L2) ([string]$h.L3) }
+                    if ($why -eq '' -or $why -eq 'spanish-line') { break }
+                }
+                $cache[$en] = $h
+                if ($null -ne $h) { $t = $h }
+            }
+            if ($why -eq '' -and $null -ne $t) {
+                [void]$outSb.Append($row.Table + "`t" + $row.Hash + "`t" + ([string]$t.L1).Trim() + "`t" + ([string]$t.L2).Trim() + "`t" + ([string]$t.L3).Trim() + "`n")
+                $accepted++
+            } else {
+                if (-not $why) { $why = 'no-response' }
+                [void]$rejSb.Append($row.Key + "`t" + $why + "`t" + ([string]$t.L1).Trim() + "`t" + ([string]$t.L2).Trim() + "`t" + ([string]$t.L3).Trim() + "`n")
                 $rejected++
                 if (-not $badByReason.ContainsKey($why)) { $badByReason[$why] = 0 }
                 $badByReason[$why] = $badByReason[$why] + 1

@@ -61,6 +61,11 @@ contains original game text: `ref/` and `*.ref.tsv` are git-ignored.
 - Follow `translation/glossary_menu.tsv` and `translation/glossary_subs.tsv` (tone ladder:
   L1 keeps the original edge/profanity, L2 everyday words, L3 polite).
 - Keep placeholders (`{0}`, `~x~`, `$name`) and line breaks (`\n`) intact.
+- Bulk MT helper `tools/lp-mt.ps1`: `-Engine typhoon` (local Ollama, one request per line/level),
+  `-Engine google` (Google Cloud Translation v2 NMT, batch of unique lines; key from env
+  `GOOGLE_TRANSLATE_API_KEY` or a local `-GoogleKeyFile`, never committed; one level per run) or
+  `-Engine hybrid` (Google first, lines failing the checker repaired by local Typhoon in the same
+  run). Every line goes through the same checker; rejects stay in `<Out>.rejected.tsv`.
 
 ## 3. Validate
 

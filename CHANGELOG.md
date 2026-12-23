@@ -10,6 +10,11 @@
 - `tools/lp-mt.ps1`: new `-Levels` (level subset, e.g. `-Levels L1`: one request per line, other
   columns left empty) and `-L1StrictProfanity` (an English line with a swear word must keep real
   Thai profanity; otherwise reason `prof-L1`, retried once with a stronger hint).
+- `tools/lp-mt.ps1`: new `-Engine google` (Google Cloud Translation v2 NMT: one request per batch
+  of unique lines; API key from env `GOOGLE_TRANSLATE_API_KEY` or `-GoogleKeyFile <local file>`,
+  never in git; one level per run) and `-Engine hybrid` (Google first for the whole batch, then any
+  line that fails the checker is retried with the local Typhoon engine in the same run; rows that
+  still fail go to `<Out>.rejected.tsv`). Same checker, output format and resume behaviour.
 - `tools/lp-check-keys.ps1`: subtitle rows with L2 and L3 empty together are accepted as
   `pendingLevels` (L1-only rows) instead of a column error.
 - `th-story-*` and `th-menu` unchanged.
