@@ -19,6 +19,10 @@
 #   - -Engine typhoon switches to a local Ollama model (default http://127.0.0.1:11434/v1/chat/completions,
 #     scb10x/typhoon-translate1.5-4b): one plain-text request per tone level per line, rules come from
 #     -RulesFile (local scratch TSV: level<TAB>rules, newlines written as \n). Same checker and output.
+#   - -Levels L1 (or L2, L3, or a comma list) restricts the typhoon engine to those levels: only those
+#     columns are requested, checked and filled, the other columns stay empty for a later pass.
+#     -L1StrictProfanity adds a fidelity check on L1: when the English source contains a swear word the
+#     Thai L1 line must contain real Thai profanity (no softened euphemism), else reason 'prof-L1'.
 #
 # All files written or read here contain original game text or translations: keep them under a local
 # scratch folder (e.g. D:\tmp\...), never inside this repository.
@@ -46,11 +50,22 @@ param(
     [int]$MaxTokens = 1500,
     [double]$Temp = 0.25,
     [int]$MaxRounds = 2,
+    [string]$Levels = 'all',
+    [switch]$L1StrictProfanity,
     [switch]$NoGlossary
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lp-lib.ps1')
 $enc = New-Object System.Text.UTF8Encoding($false)
+
+if (-not $Levels -or $Levels -eq 'all') { $Levels = 'L1,L2,L3' }
+$script:selLevels = @()
+foreach ($lv in ($Levels -split ',')) {
+    $u = $lv.Trim().ToUpper()
+    if ($u -eq 'L1' -or $u -eq 'L2' -or $u -eq 'L3') { if ($script:selLevels -notcontains $u) { $script:selLevels += $u } }
+}
+if ($script:selLevels.Count -eq 0) { throw ("bad Levels '" + $Levels + "' (use all or a list of L1,L2,L3)") }
+$script:strictL1Prof = [bool]$L1StrictProfanity
 
 if (-not (Test-Path -LiteralPath $Worklist)) { throw ("Worklist not found: " + $Worklist) }
 if ($BatchSize -lt 1 -or $BatchSize -gt 30) { throw 'BatchSize must be 1..30' }
@@ -80,7 +95,7 @@ if ($Engine -eq 'typhoon') {
         if ($p.Length -lt 2) { continue }
         $tyRules[$p[0]] = $p[1].Replace('\n', "`n")
     }
-    foreach ($k in @('L1', 'L2', 'L3')) { if (-not $tyRules.ContainsKey($k)) { throw ("Rules file missing level " + $k) } }
+    foreach ($k in $script:selLevels) { if (-not $tyRules.ContainsKey($k)) { throw ("Rules file missing level " + $k) } }
 }
 
 $sys = @"
@@ -159,6 +174,10 @@ $bannedRx = '(?i)(' + ('g' + 'ta') + '|' + ('grand ' + 'theft') + '|' + ('rock' 
 # L3 must not contain heavy profanity / blunt pronouns; L2 must not contain the heaviest two words.
 $l3BadRx = '(\u0E40\u0E0A\u0E35\u0E48\u0E22|\u0E40\u0E2B\u0E35\u0E49\u0E22|\u0E41\u0E21\u0E48\u0E07|\u0E2D\u0E35\u0E14\u0E2D\u0E01|\u0E2D\u0E35\u0E42\u0E07\u0E48|\u0E44\u0E2D\u0E49|\u0E01\u0E39|\u0E21\u0E36\u0E07|\u0E27\u0E30)'
 $l2BadRx = '(\u0E40\u0E0A\u0E35\u0E48\u0E22|\u0E40\u0E2B\u0E35\u0E49\u0E22)'
+# L1 profanity fidelity (opt-in -L1StrictProfanity): source swear word present -> Thai L1 must keep real profanity.
+# Thai set: chie/hea/maeng/ee-dok/kuay/sat/sad/yet/ha/teen/dok-thong/rayam/chib-hai/chi-hai/wen.
+$enProfRx = '(?i)\b(f+u+c+k\w*|motherfuck\w*|shit\w*|bullshit\w*|bitch\w*|asshole\w*|jackass\w*|dumbass\w*|bastard\w*|goddammit|goddamn\w*|dammit|damn\w*|crap\w*|piss\w*|cunt\w*|dick\w*|prick\w*|whore\w*|slut\w*|douche\w*|wanker\w*|twat\w*|screw\w*|hell)\b'
+$thProfRx = '(\u0E40\u0E0A\u0E35\u0E48\u0E22|\u0E40\u0E2B\u0E35\u0E49\u0E22|\u0E41\u0E21\u0E48\u0E07|\u0E2D\u0E35\u0E14\u0E2D\u0E01|\u0E04\u0E27\u0E22|\u0E2A\u0E31\u0E2A|\u0E2A\u0E31\u0E14|\u0E40\u0E22\u0E47\u0E14|\u0E2B\u0E48\u0E32|\u0E15\u0E35\u0E19|\u0E14\u0E2D\u0E01\u0E17\u0E2D\u0E07|\u0E23\u0E30\u0E22\u0E33|\u0E0A\u0E34\u0E1A\u0E2B\u0E32\u0E22|\u0E0A\u0E34\u0E2B\u0E32\u0E22|\u0E40\u0E27\u0E23)'
 
 function Get-MtTokenSig([string]$Text) {
     $list = New-Object System.Collections.ArrayList
@@ -182,9 +201,12 @@ function Test-MtRow([string]$En, [string]$L1, [string]$L2, [string]$L3) {
     if ($En -match '(?i)in spanish\s*:') { return 'spanish-line' }
     $enSig = Get-MtTokenSig $En
     $enDig = Get-MtDigits $En
+    $lvText = @{ L1 = $L1; L2 = $L2; L3 = $L3 }
     $lvl = 0
-    foreach ($t in @($L1, $L2, $L3)) {
+    foreach ($k in @('L1', 'L2', 'L3')) {
         $lvl++
+        if ($script:selLevels -notcontains $k) { continue }
+        $t = [string]$lvText[$k]
         if (-not $t -or -not $t.Trim()) { return ("empty-L" + $lvl) }
         if ($t -match "[`t`r`n]") { return ("ctrl-L" + $lvl) }
         if ($t -match $latinRx) { return ("latin-L" + $lvl) }
@@ -197,8 +219,11 @@ function Test-MtRow([string]$En, [string]$L1, [string]$L2, [string]$L3) {
         $maxLen = [int]($En.Length * 4 + 60)
         if ($t.Length -gt $maxLen) { return ("toolong-L" + $lvl) }
     }
-    if ($L3 -match $l3BadRx) { return 'tone-L3' }
-    if ($L2 -match $l2BadRx) { return 'tone-L2' }
+    if ($script:strictL1Prof -and ($script:selLevels -contains 'L1') -and ($En -match $enProfRx)) {
+        if ($L1 -notmatch $thProfRx) { return 'prof-L1' }
+    }
+    if (($script:selLevels -contains 'L3') -and $L3 -match $l3BadRx) { return 'tone-L3' }
+    if (($script:selLevels -contains 'L2') -and $L2 -match $l2BadRx) { return 'tone-L2' }
     return ''
 }
 
@@ -281,8 +306,10 @@ function Invoke-MtRequest([object[]]$Rows, [int]$Round) {
 }
 
 # --- local engine request: one tone level of one line, plain-text reply from the model ------------
-function Invoke-MtTyphoon([string]$En, [string]$Lvl) {
-    $prompt = $tyRules[$Lvl] + "`nSource Text:`n" + $En
+function Invoke-MtTyphoon([string]$En, [string]$Lvl, [string]$Hint = '') {
+    $prompt = $tyRules[$Lvl]
+    if ($Hint) { $prompt = $prompt + "`n" + $Hint }
+    $prompt = $prompt + "`nSource Text:`n" + $En
     $mt = 400
     if ($MaxTokens -lt $mt) { $mt = $MaxTokens }
     $body = @{
@@ -361,8 +388,12 @@ while ($pos -lt $total) {
                 if ($why -eq 'spanish-line') { break }
                 $t = @{ L1 = ''; L2 = ''; L3 = '' }
                 $okAll = $true
-                foreach ($lvl in @('L1', 'L2', 'L3')) {
-                    $txt = Invoke-MtTyphoon $en $lvl
+                $hint = ''
+                if ($round -gt 1) {
+                    $hint = 'IMPORTANT: the previous answer was rejected (' + $why + '). Return only one Thai translation line. Keep every swear word at full force with real Thai profanity (never soften or drop it), no Latin letters, no notes.'
+                }
+                foreach ($lvl in $script:selLevels) {
+                    $txt = Invoke-MtTyphoon $en $lvl $hint
                     if ($null -eq $txt) { $okAll = $false } else { $t[$lvl] = [string]$txt }
                 }
                 if (-not $okAll) { $why = 'no-response' } else { $why = Test-MtRow $en ([string]$t.L1) ([string]$t.L2) ([string]$t.L3) }

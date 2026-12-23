@@ -5,21 +5,21 @@
     "lang":  "th",
     "level":  3,
     "name":  "Thai subtitles L3 (polite)",
-    "version":  "0.8.0",
+    "version":  "0.9.0",
     "gameBuild":  "any",
     "format":  "overlay-tsv-v1",
     "containsOriginalText":  false,
-    "entries":  4422,
+    "entries":  4993,
     "overlay":  {
                     "path":  "overlay.tsv",
-                    "size":  578129,
-                    "sha256":  "ac98a9517fa29b122b497c804702f2c30c555c961e30fcec4e33f22548ecc23c",
-                    "rows":  4422
+                    "size":  669571,
+                    "sha256":  "3f6f93572c9117f4823dcdfd88fd0f77b2322548f38e2db0066e747b77238276",
+                    "rows":  4993
                 },
     "coverage":  {
-                     "translated":  4422,
+                     "translated":  4993,
                      "total":  323915,
-                     "percent":  1.3652
+                     "percent":  1.5415
                  },
-    "notes":  "Checkpoint 5: adds 1,306 lines in 9 new tables (4 small tables complete; 02323300666d4e05 216/224, 0247cc9e5d593dac 5/16, 02b4efc2769c4919 347/365, 02ba4f75e1a5e6c1 372/381, 02bebafe8560606d 317/659). Machine-translated with a local 4B Thai translation model; rows failing the checker stay pending. Level 3 is polite and formal."
+    "notes":  "Checkpoint 6: 4,993 lines (1.54%). Last three-level snapshot; later rows are L1-only until L3 is translated."
 }

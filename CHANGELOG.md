@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.0 — 2026-12-23
+
+- `th-sub-l1` v0.9.0: 4,422 -> 4,993 lines (1.54% of 323,915). Adds 571 lines from the
+  local-engine run (180 tables touched; new table `03531d46095b16d5.zldbmt` 249 lines).
+  - `th-sub-l2` / `th-sub-l3` v0.9.0 are the last three-level snapshot at the same 4,993 lines.
+  - Focus switched to **level 1 only** (raw profanity kept at full force, no softening);
+    later rows carry L1 only and L2/L3 stay empty until those levels are translated.
+- `tools/lp-mt.ps1`: new `-Levels` (level subset, e.g. `-Levels L1`: one request per line, other
+  columns left empty) and `-L1StrictProfanity` (an English line with a swear word must keep real
+  Thai profanity; otherwise reason `prof-L1`, retried once with a stronger hint).
+- `tools/lp-check-keys.ps1`: subtitle rows with L2 and L3 empty together are accepted as
+  `pendingLevels` (L1-only rows) instead of a column error.
+- `th-story-*` and `th-menu` unchanged.
+
 ## 0.8.0 — 2026-12-23
 
 - `th-sub-l1` / `l2` / `l3` v0.8.0: 3,116 -> 4,422 lines (1.37% of 323,915).

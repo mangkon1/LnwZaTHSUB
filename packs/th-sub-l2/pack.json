@@ -5,21 +5,21 @@
     "lang":  "th",
     "level":  2,
     "name":  "Thai subtitles L2 (everyday words)",
-    "version":  "0.8.0",
+    "version":  "0.9.0",
     "gameBuild":  "any",
     "format":  "overlay-tsv-v1",
     "containsOriginalText":  false,
-    "entries":  4422,
+    "entries":  4993,
     "overlay":  {
                     "path":  "overlay.tsv",
-                    "size":  484092,
-                    "sha256":  "5498a0338c634986e57ff298c7f7c81c200d5cccf5f09dbb0bff3c99ba1aeb2c",
-                    "rows":  4422
+                    "size":  561807,
+                    "sha256":  "5387aa184e05339296aca3040cd4fa8c023e53381172bdd36203f916e1fd4f1a",
+                    "rows":  4993
                 },
     "coverage":  {
-                     "translated":  4422,
+                     "translated":  4993,
                      "total":  323915,
-                     "percent":  1.3652
+                     "percent":  1.5415
                  },
-    "notes":  "Checkpoint 5: adds 1,306 lines in 9 new tables (4 small tables complete; 02323300666d4e05 216/224, 0247cc9e5d593dac 5/16, 02b4efc2769c4919 347/365, 02ba4f75e1a5e6c1 372/381, 02bebafe8560606d 317/659). Machine-translated with a local 4B Thai translation model; rows failing the checker stay pending. Level 2 uses everyday spoken words."
+    "notes":  "Checkpoint 6: 4,993 lines (1.54%). Last three-level snapshot; later rows are L1-only until L2 is translated."
 }
