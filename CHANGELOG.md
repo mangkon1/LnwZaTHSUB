@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.0 — 2026-12-23
+
+- `th-sub-l1` / `l2` / `l3` v0.8.0: 3,116 -> 4,422 lines (1.37% of 323,915).
+  - 9 new dialogue tables (169 -> 178 touched out of 1,114; 4 of the new ones complete):
+    `0186b402e5e80066.zldbmt` 25/25, `01ec8df622ef2652.zldbmt` 7/7,
+    `0211a634ecfb6acd.zldbmt` 9/9, `029fc187b9897554.zldbmt` 8/8.
+  - Partial: `02323300666d4e05.zldbmt` 216/224, `0247cc9e5d593dac.zldbmt` 5/16,
+    `02b4efc2769c4919.zldbmt` 347/365, `02ba4f75e1a5e6c1.zldbmt` 372/381,
+    `02bebafe8560606d.zldbmt` 317/659.
+  - Translated with `tools/lp-mt.ps1` new local-engine mode (Ollama +
+    `scb10x/typhoon-translate1.5-4b`, one request per tone level, same checker).
+    Rows that fail the checker are logged to the local rejected file and stay pending.
+- `th-story-*` and `th-menu` unchanged.
+- Docs: progress numbers and pack command example versions.
+
 ## 0.7.0 — 2026-12-23
 
 - `th-sub-l1` / `l2` / `l3` v0.7.0: 2,281 -> 3,116 lines (0.96% of 323,915).
