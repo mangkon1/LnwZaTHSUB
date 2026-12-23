@@ -86,16 +86,16 @@
                       "lang":  "th",
                       "level":  1,
                       "name":  "Thai subtitles L1 (original)",
-                      "version":  "0.9.0",
-                      "entries":  4993,
+                      "version":  "0.10.0",
+                      "entries":  103389,
                       "path":  "packs/th-sub-l1",
-                      "manifestSize":  871,
-                      "manifestSha256":  "33ee08a49ed7e0e3597da207261b297ab9d8084e81ecb1ee2f54002f43faec97",
+                      "manifestSize":  756,
+                      "manifestSha256":  "9a6360402c8b4146e493a61146b5c9fdd346fe65e4a3719d5d8ab4bbe7b14d5e",
                       "files":  [
                                     {
                                         "path":  "packs/th-sub-l1/overlay.tsv",
-                                        "size":  568121,
-                                        "sha256":  "8cc11a2a26d6553f441efa29d75ae66d060aae916b7e1b9a8bccab065e4a6365"
+                                        "size":  11392742,
+                                        "sha256":  "15e60b4ad381c3d0e5ebb4fd61ca0925f7cc3132ef6d6c562439f321fc9e1ded"
                                     }
                                 ]
                   },

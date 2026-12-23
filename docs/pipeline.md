@@ -66,6 +66,9 @@ contains original game text: `ref/` and `*.ref.tsv` are git-ignored.
   `GOOGLE_TRANSLATE_API_KEY` or a local `-GoogleKeyFile`, never committed; one level per run) or
   `-Engine hybrid` (Google first, lines failing the checker repaired by local Typhoon in the same
   run). Every line goes through the same checker; rejects stay in `<Out>.rejected.tsv`.
+  Optional `-TmFile <local tsv>` (english<TAB>thai L1, never committed): for a single-level `-Levels L1`
+  run, an English line whose remembered Thai text still passes the checker is reused without calling
+  the engine.
 
 ## 3. Validate
 

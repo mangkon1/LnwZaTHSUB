@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0 — 2026-12-24
+
+- `th-sub-l1` v0.10.0: 4,993 -> 103,389 lines (31.92% of 323,915), level 1 only.
+  - `tools/lp-mt.ps1`: new optional `-TmFile <local tsv>` translation memory for single-level
+    `-Levels L1` runs: identical English text is reused when the remembered Thai still passes
+    the checker, so no engine call is made for that line. The memory file holds English source
+    text, stays local and is never committed.
+- `th-sub-l2` / `th-sub-l3` stay at v0.9.0 (last three-level snapshot); `th-story-*` and
+  `th-menu` unchanged.
+
 ## 0.9.0 — 2026-12-23
 
 - `th-sub-l1` v0.9.0: 4,422 -> 4,993 lines (1.54% of 323,915). Adds 571 lines from the

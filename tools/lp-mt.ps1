@@ -50,6 +50,7 @@ param(
     [string]$GoogleKey = '',
     [string]$GoogleKeyFile = '',
     [string]$GoogleEndpoint = '',
+    [string]$TmFile = '',
     [int]$BatchSize = 10,
     [int]$MaxLines = 0,
     [int]$Start = 0,
@@ -76,6 +77,25 @@ foreach ($lv in ($Levels -split ',')) {
 }
 if ($script:selLevels.Count -eq 0) { throw ("bad Levels '" + $Levels + "' (use all or a list of L1,L2,L3)") }
 $script:strictL1Prof = [bool]$L1StrictProfanity
+
+# Optional translation memory (local file, never in git): english<TAB>thai L1, one pair per line.
+# Only used for a single-level L1 run. Identical english text is reused when it still passes the checker.
+$script:tm = $null
+if ($TmFile -and $script:selLevels.Count -eq 1 -and $script:selLevels[0] -eq 'L1') {
+    if (-not (Test-Path -LiteralPath $TmFile)) { throw ("Tm file not found: " + $TmFile) }
+    $tmMap = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
+    foreach ($raw in [IO.File]::ReadAllLines($TmFile, $enc)) {
+        $ln = $raw.TrimEnd("`r")
+        if ($ln.Length -eq 0) { continue }
+        $p = $ln.Split("`t")
+        if ($p.Length -lt 2) { continue }
+        $tk = $p[0].Trim()
+        $tv = $p[1].Trim()
+        if (-not $tk -or -not $tv) { continue }
+        if (-not $tmMap.ContainsKey($tk)) { $tmMap[$tk] = $tv }
+    }
+    $script:tm = $tmMap
+}
 
 if (-not (Test-Path -LiteralPath $Worklist)) { throw ("Worklist not found: " + $Worklist) }
 $usesTyphoon = ($Engine -eq 'typhoon' -or $Engine -eq 'hybrid')
@@ -434,6 +454,7 @@ function Invoke-MtGoogle([string[]]$Texts) {
 # --- main loop ------------------------------------------------------------------------------------
 $accepted = 0
 $rejected = 0
+$tmUsed = 0
 $requests = 0
 $badByReason = @{}
 $script:lastSec = 0
@@ -494,19 +515,37 @@ while ($pos -lt $total) {
         # hybrid: any line that fails the checker is retried with the local typhoon engine here.
         $uniq = New-Object System.Collections.ArrayList
         $uniqSeen = @{}
+        $tmOk = @{}
         for ($k = 0; $k -lt $batch.Count; $k++) {
             $en = [string]$batch[$k].En
+            if ($null -ne $script:tm) {
+                if (-not $tmOk.ContainsKey($en)) {
+                    $good = $false
+                    if ($script:tm.ContainsKey($en)) {
+                        $tv = [string]$script:tm[$en]
+                        $good = ((Test-MtRow $en $tv '' '') -eq '')
+                    }
+                    $tmOk[$en] = $good
+                }
+                if ($tmOk[$en]) { continue }
+            }
             if (-not $uniqSeen.ContainsKey($en)) { $uniqSeen[$en] = $true; [void]$uniq.Add($en) }
         }
         $gmap = @{}
-        try { $gmap = Invoke-MtGoogle ([string[]]$uniq.ToArray()) } catch { Write-Output ("lp-mt: " + $_.Exception.Message); exit 1 }
+        if ($uniq.Count -gt 0) {
+            try { $gmap = Invoke-MtGoogle ([string[]]$uniq.ToArray()) } catch { Write-Output ("lp-mt: " + $_.Exception.Message); exit 1 }
+        }
         $selLvl = $script:selLevels[0]
         $cache = @{}
         foreach ($row in $batch) {
             $en = [string]$row.En
             $t = @{ L1 = ''; L2 = ''; L3 = '' }
             $why = 'no-response'
-            if ($gmap.ContainsKey($en)) {
+            if ($tmOk.ContainsKey($en) -and $tmOk[$en]) {
+                $t[$selLvl] = [string]$script:tm[$en]
+                $why = ''
+                $tmUsed++
+            } elseif ($gmap.ContainsKey($en)) {
                 $t[$selLvl] = [string]$gmap[$en]
                 $why = Test-MtRow $en ([string]$t.L1) ([string]$t.L2) ([string]$t.L3)
             }
@@ -620,6 +659,7 @@ $el = [Math]::Round($swAll.Elapsed.TotalSeconds, 1)
 $rateAll = 0.0
 if ($el -gt 0) { $rateAll = [Math]::Round($accepted / $el, 2) }
 Write-Output ("lp-mt: pending={0} accepted={1} rejected={2} requests={3} sec={4} rate={5}/s out={6}" -f $total, $accepted, $rejected, $requests, $el, $rateAll, $Out)
+if ($tmUsed -gt 0) { Write-Output ("lp-mt: tm-reused=" + $tmUsed) }
 if ($badByReason.Count -gt 0) {
     $summary = @()
     foreach ($rk in ($badByReason.Keys | Sort-Object)) { $summary += ($rk + '=' + $badByReason[$rk]) }
