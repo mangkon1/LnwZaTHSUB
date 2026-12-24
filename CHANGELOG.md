@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.13.0 — 2026-12-25
+
+- New `th-mod` v0.12.0 pack (kind `mod`): in-game Thai mod bundle generated from the translation
+  TSVs — `gta6_thai_mod.dll` loader, `gta6_thai.dll`, `gta6_thai_strings.tsv` (572,458 strings)
+  and `font_00004.gfx` Thai font replacement. `containsOriginalText=false`.
+- Launcher `LnwZaTH-LangPack.ps1`: **Load language** now also downloads/verifies `th-mod` and
+  installs its files into `<LnwZaTH>\mods\` automatically; **Remove packs** removes the
+  installed `th-mod` files too. One click handles packs + mod; closed-game guard before install.
+- Catalog/verifier/tools: `packs/index.json` lists 4 packs, `lp-lib.ps1` builds mod entries,
+  `lp-verify.ps1` validates mod files/hashes, `.gitattributes` stores DLL/GFX byte-exact.
+- Docs updated for one-click install and the in-game mod bundle.
+
 ## 0.12.0 — 2026-12-24
 
 - Converted Thai text from the Thai mod (GT6 Thai Mod v2.3) into the repo translation TSVs and

@@ -4,6 +4,8 @@
 # byte-exact (CRLF) so the bytes served by raw.githubusercontent.com equal the working tree.
 *.tsv -text
 *.json -text
+*.dll binary
+*.gfx binary
 *.md text eol=crlf
 *.txt text eol=crlf
 LICENSE text eol=crlf

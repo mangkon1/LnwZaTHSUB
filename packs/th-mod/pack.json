@@ -1,0 +1,45 @@
+{
+    "schema":  1,
+    "id":  "th-mod",
+    "kind":  "mod",
+    "lang":  "th",
+    "level":  0,
+    "name":  "Thai language mod (menu + subtitles)",
+    "version":  "0.12.0",
+    "gameBuild":  "any",
+    "format":  "mod-bundle-v1",
+    "containsOriginalText":  false,
+    "entries":  572458,
+    "coverage":  {
+                     "translated":  572458,
+                     "total":  572458,
+                     "percent":  100
+                 },
+    "files":  [
+                  {
+                      "path":  "gta6_thai_mod.dll",
+                      "size":  110592,
+                      "sha256":  "40c57663641123f9cebd587167c5064849f63c3d11e10f474852704b134c3152",
+                      "dest":  "mods/gta6_thai_mod.dll"
+                  },
+                  {
+                      "path":  "gta6_thai.dll",
+                      "size":  215040,
+                      "sha256":  "dbac89d49802c006ff6e6f1c3a2685d40af7939986382c5b6f7d928a11bf6ace",
+                      "dest":  "mods/thai/gta6_thai.dll"
+                  },
+                  {
+                      "path":  "gta6_thai_strings.tsv",
+                      "size":  55453200,
+                      "sha256":  "bf1ae9466230a9f7d9626d41a5637a8131a232ecbf71088acdcad6454ae5cacc",
+                      "dest":  "mods/thai/gta6_thai_strings.tsv"
+                  },
+                  {
+                      "path":  "font_00004.gfx",
+                      "size":  1620835,
+                      "sha256":  "69196317d1b46b4fba7e11f54102b3c09983062a178597d8f83f2752ca508e22",
+                      "dest":  "mods/thai/gta6_thai/replace/00004(1063799)@926563"
+                  }
+              ],
+    "notes":  "Installed by LnwZaTH into \u003cLnwZaTH\u003e\\mods (loader, Thai font, verified string table)."
+}

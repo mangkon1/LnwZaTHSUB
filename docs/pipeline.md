@@ -141,6 +141,12 @@ level defaults to 0 for menu and 1 for subtitle.
 `lp-verify.ps1` re-hashes everything, checks counts, ids, `containsOriginalText == false`,
 and that every subtitle row contains Thai script. Exit code 1 on mismatch.
 
+The in-game mod bundle `packs/th-mod` (kind `mod`, manifest `files[]` with `dest` paths under
+`<LnwZaTH>\mods\`) carries the loader, Thai font replacement and `gta6_thai_strings.tsv`
+(572,458 strings) built from all three translation tables and the local mod font encoding.
+`lp-verify.ps1` checks its files and hashes too; the launcher installs it automatically when
+**Load language** is pressed (no archive rebuild).
+
 Note (0.4.0): the line-break check in `lp-make-pack.ps1` used a single-quoted regex
 (`'[`r`n]'`), which in PowerShell matches the literal letters `r` and `n`, so any row containing
 them (e.g. "Pester") was rejected as "text contains a line break". It now uses a double-quoted

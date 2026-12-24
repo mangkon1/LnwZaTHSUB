@@ -10,7 +10,7 @@
 | `lp-build-po.ps1` | สร้าง PO ใหม่ที่มีข้อความไทยใน `msgstr` (จาก overlay หรือ TSV; ไม่มีระดับ) |
 | `lp-import-mod.ps1` | เรียก vicerpf: `lang import` → `mod check` → (ถ้าระบุ) `mod pack` ลงโฟลเดอร์เป้าหมายเท่านั้น |
 | `lp-make-pack.ps1` | สร้าง `packs\<id>\overlay.tsv` + `pack.json` และอัปเดต `packs\index.json` |
-| `lp-verify.ps1` | ตรวจทั้งคลัง: hash/ขนาด/จำนวนแถว/id/kind/level (0=menu, 1=subtitle)/containsOriginalText/มีอักษรไทยในซับ |
+| `lp-verify.ps1` | ตรวจทั้งคลัง: hash/ขนาด/จำนวนแถว/id/kind/level (0=menu/mod, 1=subtitle)/containsOriginalText/มีอักษรไทยในซับ และไฟล์/แฮชของแพ็ก `th-mod` (kind=mod) |
 
 ตัวอย่างการเรียกดูใน `docs/pipeline.md` และหัวไฟล์ของแต่ละสคริปต์
 ข้อควรระวัง: สคริปต์ทั้งหมดเป็น ASCII ล้วน (ไม่ใส่ BOM) — ถ้าแก้แล้วมีอักษรไทยต้องบันทึกเป็น UTF-8 with BOM

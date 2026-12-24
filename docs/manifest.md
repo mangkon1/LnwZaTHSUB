@@ -30,14 +30,20 @@ All JSON files are UTF-8 (no BOM). All TSV files are UTF-8 (no BOM), tab-separat
 }
 ```
 
-- `id`: `^[a-z0-9][a-z0-9-]{1,31}$` — only three ids exist: `th-menu` (menu/UI),
-  `th-sub-l1` (dialogue subtitles) and `th-story-l1` (story000.rpf subtitles). L1 only —
-  `th-sub-l2/l3` and `th-story-l2/l3` were removed.
-- `kind`: `menu` | `subtitle`. `lang`: BCP-47-ish tag (`th`). `level`: 0 for menu, 1 for subtitle
-  (single tone, L1).
+- `id`: `^[a-z0-9][a-z0-9-]{1,31}$` — four ids exist: `th-menu` (menu/UI),
+  `th-sub-l1` (dialogue subtitles), `th-story-l1` (story000.rpf subtitles) and `th-mod`
+  (in-game mod bundle: loader + Thai font + string table installed into `<LnwZaTH>\mods\`).
+  L1 only — `th-sub-l2/l3` and `th-story-l2/l3` were removed.
+- `kind`: `menu` | `subtitle` | `mod`. `lang`: BCP-47-ish tag (`th`). `level`: 0 for menu and
+  mod, 1 for subtitle (single tone, L1).
 - Source TSVs: `th-menu` <- `translation/menu_ui.tsv`; `th-sub-l1` <- `translation/subtitles_th.tsv`;
-  `th-story-l1` <- `translation/story_th.tsv`.
-- `entries`: number of rows in `overlay.tsv`.
+  `th-story-l1` <- `translation/story_th.tsv`; `th-mod` is built from all three plus the local
+  mod loader/font assets.
+- `entries`: number of rows in `overlay.tsv` (or strings in the `th-mod` table).
+- `mod` packs have no `overlay`; their manifest carries a `files` array:
+  `{ path, size, sha256, dest }` where `path` is the file inside `packs/th-mod/` and `dest` is
+  the install path relative to `<LnwZaTH>\` (all under `mods/`). The catalog lists every file
+  with `path: packs/<id>/<leaf>`, `size`, `sha256`.
 - Every file referenced by the catalog is pinned by byte `size` and lower-case hex `sha256`.
   The launcher refuses anything that does not match the catalog.
 

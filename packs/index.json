@@ -24,6 +24,40 @@
                                 ]
                   },
                   {
+                      "id":  "th-mod",
+                      "kind":  "mod",
+                      "lang":  "th",
+                      "level":  0,
+                      "name":  "Thai language mod (menu + subtitles)",
+                      "version":  "0.12.0",
+                      "entries":  572458,
+                      "path":  "packs/th-mod",
+                      "manifestSize":  1791,
+                      "manifestSha256":  "e36412e81231cddc8d4c798cd097d4812cd3179d7952f3d0895666d690cde6f0",
+                      "files":  [
+                                    {
+                                        "path":  "packs/th-mod/gta6_thai_mod.dll",
+                                        "size":  110592,
+                                        "sha256":  "40c57663641123f9cebd587167c5064849f63c3d11e10f474852704b134c3152"
+                                    },
+                                    {
+                                        "path":  "packs/th-mod/gta6_thai.dll",
+                                        "size":  215040,
+                                        "sha256":  "dbac89d49802c006ff6e6f1c3a2685d40af7939986382c5b6f7d928a11bf6ace"
+                                    },
+                                    {
+                                        "path":  "packs/th-mod/gta6_thai_strings.tsv",
+                                        "size":  55453200,
+                                        "sha256":  "bf1ae9466230a9f7d9626d41a5637a8131a232ecbf71088acdcad6454ae5cacc"
+                                    },
+                                    {
+                                        "path":  "packs/th-mod/font_00004.gfx",
+                                        "size":  1620835,
+                                        "sha256":  "69196317d1b46b4fba7e11f54102b3c09983062a178597d8f83f2752ca508e22"
+                                    }
+                                ]
+                  },
+                  {
                       "id":  "th-story-l1",
                       "kind":  "subtitle",
                       "lang":  "th",

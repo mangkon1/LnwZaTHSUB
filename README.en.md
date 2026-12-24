@@ -16,10 +16,12 @@ Thai text** — never the game's original English text.
 
 LnwZaTH → **Language** section above PLAY → pick menu language (Thai / English) and
 subtitle language (in-game / Thai) → press **Load language** (โหลดภาษา).
-LnwZaTH downloads the needed packs (`th-menu`, `th-sub-l1`, `th-story-l1`), verifies size +
-SHA-256 and installs them; **Remove packs** (ลบแพ็กภาษา) undoes it. See
-[docs/install-uninstall.md](docs/install-uninstall.md). All three packs now report 100%
-coverage of translatable strings.
+LnwZaTH downloads the needed packs (`th-menu`, `th-sub-l1`, `th-story-l1`) plus the `th-mod`
+bundle (loader + Thai font + string table), verifies size + SHA-256, stages the overlay packs
+and installs `th-mod` into `<LnwZaTH>\mods\` automatically, so the game shows Thai menu, UI
+and subtitles without touching game archives. **Remove packs** (ลบแพ็กภาษา) undoes it and
+removes the installed `th-mod` files. See [docs/install-uninstall.md](docs/install-uninstall.md).
+All packs report 100% coverage of translatable strings.
 
 ## For translators
 

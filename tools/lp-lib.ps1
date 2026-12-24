@@ -130,13 +130,28 @@ function Update-LpIndex([string]$PacksDir) {
         $manifest = Join-Path $dir.FullName 'pack.json'
         if (-not (Test-Path -LiteralPath $manifest)) { continue }
         $meta = Read-LpJson $manifest
-        $overlayPath = Join-Path $dir.FullName ([string]$meta.overlay.path)
         $files = New-Object System.Collections.ArrayList
-        [void]$files.Add([ordered]@{
-            path   = ('packs/' + $meta.id + '/' + [string]$meta.overlay.path)
-            size   = [int64](Get-Item -LiteralPath $overlayPath).Length
-            sha256 = (Get-LpSha256 $overlayPath)
-        })
+        if ([string]$meta.kind -eq 'mod') {
+            foreach ($mf in @($meta.files)) {
+                $leaf = [string]$mf.path
+                if ($leaf -notmatch '^[A-Za-z0-9._-]{1,64}$') { throw ("bad mod file leaf in " + $manifest + ": " + $leaf) }
+                $fp = Join-Path $dir.FullName $leaf
+                if (-not (Test-Path -LiteralPath $fp -PathType Leaf)) { throw ("mod file missing: " + $fp) }
+                [void]$files.Add([ordered]@{
+                    path   = ('packs/' + $meta.id + '/' + $leaf)
+                    size   = [int64](Get-Item -LiteralPath $fp).Length
+                    sha256 = (Get-LpSha256 $fp)
+                })
+            }
+            if ($files.Count -eq 0) { throw ("mod pack lists no files: " + $manifest) }
+        } else {
+            $overlayPath = Join-Path $dir.FullName ([string]$meta.overlay.path)
+            [void]$files.Add([ordered]@{
+                path   = ('packs/' + $meta.id + '/' + [string]$meta.overlay.path)
+                size   = [int64](Get-Item -LiteralPath $overlayPath).Length
+                sha256 = (Get-LpSha256 $overlayPath)
+            })
+        }
         [void]$entries.Add([ordered]@{
             id             = [string]$meta.id
             kind           = [string]$meta.kind

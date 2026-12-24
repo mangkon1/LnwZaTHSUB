@@ -30,6 +30,30 @@ foreach ($entry in @($index.packs)) {
     $meta = Read-LpJson $manifest
     if ([string]$meta.id -ne $id) { Add-LpErr ("{0}: pack.json id is '{1}'" -f $id, $meta.id) }
     if ([string]$meta.kind -ne [string]$entry.kind -or [int]$meta.level -ne [int]$entry.level) { Add-LpErr ("{0}: kind/level differs from index" -f $id) }
+    if ([string]$meta.kind -eq 'mod') {
+        if ([bool]$meta.containsOriginalText) { Add-LpErr ("{0}: containsOriginalText must stay false" -f $id) }
+        $mfiles = @($meta.files)
+        if ($mfiles.Count -eq 0) { Add-LpErr ("{0}: mod pack lists no files" -f $id) }
+        foreach ($mf in $mfiles) {
+            $leaf = [string]$mf.path
+            if ($leaf -notmatch '^[A-Za-z0-9._-]{1,64}$') { Add-LpErr ("{0}: bad mod file leaf '{1}'" -f $id, $leaf); continue }
+            $mfPath = Join-Path $dir $leaf
+            if (-not (Test-Path -LiteralPath $mfPath -PathType Leaf)) { Add-LpErr ("{0}: mod file missing: {1}" -f $id, $leaf); continue }
+            $mfSize = [int64](Get-Item -LiteralPath $mfPath).Length
+            $mfSha = Get-LpSha256 $mfPath
+            if ($mfSize -ne [int64]$mf.size -or $mfSha -ne ([string]$mf.sha256).ToLowerInvariant()) { Add-LpErr ("{0}: mod file differs from manifest: {1}" -f $id, $leaf) }
+            $ifile = @($entry.files | Where-Object { [string]$_.path -eq ('packs/' + $id + '/' + $leaf) })
+            if ($ifile.Count -ne 1) { Add-LpErr ("{0}: index has no file entry for {1}" -f $id, $leaf) }
+            else {
+                if ([string]$ifile[0].sha256 -ne $mfSha) { Add-LpErr ("{0}: {1} sha256 differs from index" -f $id, $leaf) }
+                if ([int64]$ifile[0].size -ne $mfSize) { Add-LpErr ("{0}: {1} size differs from index" -f $id, $leaf) }
+            }
+        }
+        if (-not $Quiet) {
+            Write-Output ("OK   {0,-10} v{1} kind=mod level={2} files={3} entries={4}" -f $id, $meta.version, $meta.level, $mfiles.Count, $meta.entries)
+        }
+        continue
+    }
     $overlayFile = Join-Path $dir ([string]$meta.overlay.path)
     if (-not (Test-Path -LiteralPath $overlayFile)) { Add-LpErr ("{0}: overlay file missing" -f $id); continue }
     $osha = Get-LpSha256 $overlayFile
