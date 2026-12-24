@@ -4,7 +4,7 @@
 # Example:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-import-mod.ps1 -GameDir "<game folder>" -Exe "<game folder>\<game exe>" `
 #       -Vicerpf D:\tmp\rpf-tools\vicerpf\vicerpf-v0.9.8-windows-x64\vicerpf.exe `
-#       -Po out\american_th_sub_l2.po -ModDir D:\tmp\lp-test\mod-l2 -PackOut D:\tmp\lp-test\pack-l2
+#       -Po out\american_th_sub.po -ModDir D:\tmp\lp-test\mod-sub -PackOut D:\tmp\lp-test\pack-sub
 param(
     [Parameter(Mandatory = $true)][string]$GameDir,
     [Parameter(Mandatory = $true)][string]$Exe,

@@ -5,7 +5,7 @@ LnwZaTH never edits the game's original archives for language packs.
 ## Install (button "โหลดภาษา" / Load language)
 
 1. Reads the selection in the launcher: menu language (`th` → pack `th-menu`) and subtitle
-   language (`th-l1` / `th-l2` / `th-l3` → pack of the same id). Original subtitle language → no pack.
+   language (`th-l1` → packs `th-sub-l1` + `th-story-l1`). Original subtitle language → no pack.
 2. Downloads `packs/index.json` from `https://raw.githubusercontent.com/mangkon1/LnwZaTHSUB/main`
    (or from the local folder / URL set in `lang_pack_source` in `LnwZaTH.ini`, for offline use).
 3. For each needed pack: downloads `packs/<id>/pack.json` and `packs/<id>/overlay.tsv`,
@@ -15,6 +15,10 @@ LnwZaTH never edits the game's original archives for language packs.
 5. Stages a copy for the game under `<game folder>\LnwZaTH_LangPacks\<id>\` (overlay.tsv + pack.json).
    Nothing else in the game folder is touched; no original file is overwritten.
 6. Status line shows the installed packs and versions.
+
+Only three packs exist now: `th-menu`, `th-sub-l1` and `th-story-l1` (L1 only; `th-sub-l2/l3`
+and `th-story-l2/l3` were removed). If an older `LnwZaTH.ini` still says `sub_lang=th-l2` or
+`th-l3`, the launcher migrates it to `th-l1`.
 
 ## Uninstall (button "ลบแพ็กภาษา" / Remove packs)
 

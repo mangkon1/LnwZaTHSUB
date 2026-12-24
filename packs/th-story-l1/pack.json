@@ -4,22 +4,22 @@
     "kind":  "subtitle",
     "lang":  "th",
     "level":  1,
-    "name":  "Thai story subtitles L1 (original)",
-    "version":  "0.2.0",
+    "name":  "Thai story subtitles",
+    "version":  "0.4.0",
     "gameBuild":  "any",
     "format":  "overlay-tsv-v1",
     "containsOriginalText":  false,
-    "entries":  270,
+    "entries":  249738,
     "overlay":  {
                     "path":  "overlay.tsv",
-                    "size":  38156,
-                    "sha256":  "0f9005bb351307669b508ab11b3108cb5dafef936072488b05b001109607444b",
-                    "rows":  270
+                    "size":  30321105,
+                    "sha256":  "c37353058adc1eaec8b516375a515eabced745de12a19530d4734ceaf46cddbc",
+                    "rows":  249738
                 },
     "coverage":  {
-                     "translated":  270,
-                     "total":  253811,
-                     "percent":  0.1064
+                     "translated":  249738,
+                     "total":  249738,
+                     "percent":  100
                  },
-    "notes":  "Checkpoint 4: adds 43 small story000 tables (95 lines), 50 tables / 270 lines total. Level 1 keeps full original slang and profanity."
+    "notes":  ""
 }

@@ -5,21 +5,21 @@
     "lang":  "th",
     "level":  0,
     "name":  "Thai menu / UI",
-    "version":  "0.2.0",
+    "version":  "0.4.0",
     "gameBuild":  "any",
     "format":  "overlay-tsv-v1",
     "containsOriginalText":  false,
-    "entries":  1009,
+    "entries":  36027,
     "overlay":  {
                     "path":  "overlay.tsv",
-                    "size":  61768,
-                    "sha256":  "b3c19e1a15d02902cbc6a1968572eb62fa606b5effadcb69e893514096ef3b76",
-                    "rows":  1009
+                    "size":  6005249,
+                    "sha256":  "9e4a821dc3fba4f5cf136d40ecc687b20e2c9d1d0e95dd2a3d76dadd34f032f2",
+                    "rows":  36027
                 },
     "coverage":  {
-                     "translated":  1009,
-                     "total":  36888,
-                     "percent":  2.7353
+                     "translated":  36027,
+                     "total":  36027,
+                     "percent":  100
                  },
-    "notes":  "Expanded real menu/UI label set (menus, pause, buttons, settings, HUD, photo mode, store and social labels) in everyday Thai."
+    "notes":  ""
 }

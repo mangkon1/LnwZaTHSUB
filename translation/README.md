@@ -5,16 +5,16 @@
 | ไฟล์ | คอลัมน์ | ใช้ทำแพ็ก |
 |---|---|---|
 | `menu_ui.tsv` | `table`, `hash`, `ไทย` | `th-menu` |
-| `subtitles_th.tsv` | `table`, `hash`, `L1`, `L2`, `L3` | `th-sub-l1` / `th-sub-l2` / `th-sub-l3` |
-| `story_th.tsv` | `table`, `hash`, `L1`, `L2`, `L3` | `th-story-l1` / `th-story-l2` / `th-story-l3` (story000.rpf) |
+| `subtitles_th.tsv` | `table`, `hash`, `ไทย` | `th-sub-l1` |
+| `story_th.tsv` | `table`, `hash`, `ไทย` | `th-story-l1` (story000.rpf) |
 | `glossary_menu.tsv` | `term_en`, `th`, `note` | อ้างอิงตอนแปลเมนู |
-| `glossary_subs.tsv` | `term_en`, `l1`, `l2`, `l3`, `note` | บันไดน้ำเสียงซับ |
+| `glossary_subs.tsv` | `term_en`, `th`, `note` | อ้างอิงคำศัพท์ซับ |
 
 กติกา:
-- `table` = ชื่อไฟล์ตารางในเกม (`0691181643bace08.zldbmt` = global, `000321b17c6ea590.zldbmt`, `000e15194fb28fa7.zldbmt`, `0010609ac46e069a.zldbmt` = ตารางบทพูดที่แปลครบแล้ว)
+- `table` = ชื่อไฟล์ตารางในเกม (`0691181643bace08.zldbmt` = global, `000321b17c6ea590.zldbmt`, `000e15194fb28fa7.zldbmt`, `0010609ac46e069a.zldbmt` ฯลฯ)
 - `hash` = `0x` + เลขฐาน 16 8 หลัก (ตัวพิมพ์ใหญ่)
+- ทุกแถวมีข้อความไทยช่องเดียว (ระดับ L1 เท่านั้น ไม่มีคอลัมน์ L2/L3 แล้ว)
 - ห้ามใส่ TAB หรือขึ้นบรรทัดใหม่ในข้อความแปล ใช้ `\n` ถ้าจำเป็นต้องมีบรรทัดใหม่
 - คงตัวแปร `{0}`, `~x~`, `$name` ให้ครบเหมือนต้นฉบับ (ของ story000 คงโทเคน `~...~` ทุกตัว เช่น `~sl:0:2.5~`, `~tone~`, `~n~~m~`, `~o~word~s~` ให้ตรงและเรียงเหมือนต้นฉบับ)
-- ซับ: L1 = ต้นฉบับ (คำหยาบเต็ม) · L2 = คำปกติ (มึง/กู/มัน/เวร) · L3 = คำสุภาพ
 - story000: "In Spanish:" นำหน้าด้วย `(สเปน) ` หลังโทเคน `~t~` · ชื่อเฉพาะเขียนเป็นอักษรไทยเท่านั้น (ไม่ใส่ตัวอักษรละตินในช่องไทย) · คีย์ที่ขึ้นต้นด้วย `~` ตรวจด้วย `tools\lp-check-story.ps1 -JsonDir <โฟลเดอร์ JSON อังกฤษ> -Tsv translation\story_th.tsv`
 - ข้อความอังกฤษต้นฉบับไม่ได้เก็บในคลังนี้ — ดูได้จาก `tools\lp-export-ref.ps1` (ไฟล์อ้างอิงอยู่ที่ `ref/` ซึ่งไม่อยู่ใน git)

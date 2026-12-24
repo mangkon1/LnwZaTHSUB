@@ -1,35 +1,31 @@
-# lp-mt.ps1 - bulk machine-translation helper for the language packs (worklist -> 3-level Thai chunk TSV).
+# lp-mt.ps1 - bulk machine-translation helper for the language packs (worklist -> Thai chunk TSV, L1 only).
 # ASCII only, PowerShell 5.1, no BOM.
 #
 # Input : local worklist TSV  table<TAB>0xHASH<TAB>english   (made by lp-worklist.ps1; scratch only)
-# Output: chunk TSV           table<TAB>0xHASH<TAB>L1<TAB>L2<TAB>L3   (UTF-8 no BOM, LF, ready for merge)
+# Output: chunk TSV           table<TAB>0xHASH<TAB>thai      (UTF-8 no BOM, LF, ready for merge; single text column)
 #
 # How it works
 #   - Lines are sent in small batches to a keyless OpenAI-compatible chat endpoint
 #     (default https://text.pollinations.ai/openai, anonymous tier, no API key) with a Thai
-#     localization system prompt + translation\glossary_subs.tsv (tone ladder).
-#   - Every returned row is validated (3 filled levels, Thai script, no Latin letters / CJK, no tabs
-#     or line breaks, markup tokens preserved, radio numbers kept, tone sanity: L3 no profanity,
-#     L2 no heaviest profanity). Accepted rows are appended to -Out; rejected rows go to
-#     <Out>.rejected.tsv (reason + text) and stay untranslated for a later pass.
+#     localization system prompt + translation\glossary_subs.tsv.
+#   - Every returned row is validated (Thai script, no Latin letters / CJK, no tabs or line breaks,
+#     markup tokens preserved, radio numbers kept). Accepted rows are appended to -Out; rejected rows
+#     go to <Out>.rejected.tsv (reason + text) and stay untranslated for a later pass.
 #   - -Out doubles as the resume state: keys already present there are skipped, so the same command
 #     can simply be started again after a stop, or sliced with -Start / -MaxLines / several shards.
 #   - Transient HTTP 402/429/5xx/timeouts are retried with backoff. Batch size 10-14 keeps the answer
 #     under the anonymous 1500-token completion cap; larger batches truncate (finish_reason=length).
 #   - -Engine typhoon switches to a local Ollama model (default http://127.0.0.1:11434/v1/chat/completions,
-#     scb10x/typhoon-translate1.5-4b): one plain-text request per tone level per line, rules come from
-#     -RulesFile (local scratch TSV: level<TAB>rules, newlines written as \n). Same checker and output.
-#   - -Levels L1 (or L2, L3, or a comma list) restricts the typhoon engine to those levels: only those
-#     columns are requested, checked and filled, the other columns stay empty for a later pass.
+#     scb10x/typhoon-translate1.5-4b): one plain-text request per line, rules come from -RulesFile
+#     (local scratch TSV: L1<TAB>rules, newlines written as \n). Same checker and output.
 #     -L1StrictProfanity adds a fidelity check on L1: when the English source contains a swear word the
-#     Thai L1 line must contain real Thai profanity (no softened euphemism), else reason 'prof-L1'.
+#     Thai line must contain real Thai profanity (no softened euphemism), else reason 'prof-L1'.
 #   - -Engine google sends each batch of unique lines to Google Cloud Translation v2 (NMT) in one
 #     request; it needs an API key from the env var GOOGLE_TRANSLATE_API_KEY or -GoogleKeyFile <local
-#     file> (never commit it; -GoogleKey exists for one-off use). One level per run (-Levels L1/L2/L3);
-#     the same checker validates every line and rejects go to <Out>.rejected.tsv as usual.
+#     file> (never commit it; -GoogleKey exists for one-off use). The same checker validates every line.
 #   - -Engine hybrid = google first for the whole batch, then every line that fails the checker
-#     (prof-L1, token, latin, ...) is translated again with the local typhoon engine in the same run,
-#     so the accepted rows still obey the full L1 rules (needs -RulesFile).
+#     (prof-L1, token, latin, ...) is translated again with the local typhoon engine in the same run
+#     (needs -RulesFile).
 #
 # All files written or read here contain original game text or translations: keep them under a local
 # scratch folder (e.g. D:\tmp\...), never inside this repository.
@@ -69,19 +65,16 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lp-lib.ps1')
 $enc = New-Object System.Text.UTF8Encoding($false)
 
-if (-not $Levels -or $Levels -eq 'all') { $Levels = 'L1,L2,L3' }
-$script:selLevels = @()
-foreach ($lv in ($Levels -split ',')) {
-    $u = $lv.Trim().ToUpper()
-    if ($u -eq 'L1' -or $u -eq 'L2' -or $u -eq 'L3') { if ($script:selLevels -notcontains $u) { $script:selLevels += $u } }
+if ($Levels -and $Levels -ne 'all' -and $Levels.Trim().ToUpper() -ne 'L1') {
+    throw ("bad Levels '" + $Levels + "' (L1 only; L2/L3 were removed)")
 }
-if ($script:selLevels.Count -eq 0) { throw ("bad Levels '" + $Levels + "' (use all or a list of L1,L2,L3)") }
+$script:selLevels = @('L1')
 $script:strictL1Prof = [bool]$L1StrictProfanity
 
-# Optional translation memory (local file, never in git): english<TAB>thai L1, one pair per line.
-# Only used for a single-level L1 run. Identical english text is reused when it still passes the checker.
+# Optional translation memory (local file, never in git): english<TAB>thai, one pair per line.
+# Identical english text is reused when it still passes the checker.
 $script:tm = $null
-if ($TmFile -and $script:selLevels.Count -eq 1 -and $script:selLevels[0] -eq 'L1') {
+if ($TmFile) {
     if (-not (Test-Path -LiteralPath $TmFile)) { throw ("Tm file not found: " + $TmFile) }
     $tmMap = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
     foreach ($raw in [IO.File]::ReadAllLines($TmFile, $enc)) {
@@ -104,7 +97,7 @@ $maxBatch = 30
 if ($usesGoogle) { $maxBatch = 128 }
 if ($BatchSize -lt 1 -or $BatchSize -gt $maxBatch) { throw ("BatchSize must be 1.." + $maxBatch) }
 if ($usesGoogle -and -not $PSBoundParameters.ContainsKey('BatchSize')) { $BatchSize = 100 }
-if ($usesGoogle -and $script:selLevels.Count -ne 1) { throw 'google/hybrid engine translates one level per run: pass -Levels L1 (or L2 / L3)' }
+if ($usesGoogle -and $script:selLevels.Count -ne 1) { throw 'google/hybrid engine translates L1 only' }
 if (-not $GlossaryFile) { $GlossaryFile = Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'translation') 'glossary_subs.tsv' }
 if ($usesGoogle) {
     if (-not $GoogleKey) { $GoogleKey = [Environment]::GetEnvironmentVariable('GOOGLE_TRANSLATE_API_KEY') }
@@ -120,7 +113,7 @@ if ($usesGoogle) {
 if ($usesTyphoon) {
     if (-not $Endpoint) { $Endpoint = 'http://127.0.0.1:11434/v1/chat/completions' }
     if (-not $Model) { $Model = 'scb10x/typhoon-translate1.5-4b' }
-    if (-not $RulesFile) { throw 'RulesFile is required for -Engine typhoon (level<TAB>rules TSV, newlines written as \n)' }
+    if (-not $RulesFile) { throw 'RulesFile is required for -Engine typhoon (L1<TAB>rules TSV, newlines written as \n)' }
     if (-not (Test-Path -LiteralPath $RulesFile)) { throw ("Rules file not found: " + $RulesFile) }
 } elseif (-not $usesGoogle) {
     if (-not $Endpoint) { $Endpoint = 'https://text.pollinations.ai/openai' }
@@ -133,7 +126,7 @@ if (-not $NoGlossary -and $Engine -eq 'chat') {
     if (-not (Test-Path -LiteralPath $GlossaryFile)) { throw ("Glossary not found: " + $GlossaryFile) }
     $glossaryText = [IO.File]::ReadAllText($GlossaryFile, $enc)
 }
-# Thai prompt rules for the local engine stay in a local scratch TSV (never in the repo): level<TAB>rules.
+# Thai prompt rules for the local engine stay in a local scratch TSV (never in the repo): L1<TAB>rules.
 $tyRules = @{}
 if ($usesTyphoon) {
     foreach ($ln in [IO.File]::ReadAllLines($RulesFile, $enc)) {
@@ -147,23 +140,21 @@ if ($usesTyphoon) {
 
 $sys = @"
 You are a Thai localization translator for a crime-action video game's spoken dialogue (police radio calls, phone calls, threats, banter, topic titles).
-Translate every English line into Thai THREE times, one per tone level, following the tone ladder glossary below.
+Translate every English line into Thai ONCE, in raw spoken Thai (L1), following the glossary below.
 
-TONE LADDER (term, L1 raw, L2 everyday, L3 polite):
+GLOSSARY:
 $glossaryText
 
-LEVEL RULES:
-- L1: raw spoken Thai; keep every swear word and insult at full force, exactly as strong as the source; blunt pronouns when the speaker is rough; no polite particles.
-- L2: everyday Thai; same meaning and attitude, replace the heaviest profanity with milder everyday words; plain pronouns; no polite particles.
-- L3: polite Thai; NO profanity and NO insults at all; soft polite wording; polite pronouns; every L3 line must sound polite.
-- Always translate every line, including short phrases, questions, exclamations and slang. NEVER copy English words into the Thai fields.
+RULES:
+- Raw spoken Thai; keep every swear word and insult at full force, exactly as strong as the source; blunt pronouns when the speaker is rough; no polite particles.
+- Always translate every line, including short phrases, questions, exclamations and slang. NEVER copy English words into the Thai text.
 - Translate the meaning idiomatically like a game subtitle, not word for word. Keep it short.
 - Keep numbers (radio call signs like 771) as digits. Never use Latin letters; names must be Thai transliteration only.
 - Use only Thai script and normal punctuation. No tabs, no line breaks, no markdown, no commentary.
-- Only when a line has no words at all (pure symbols or digits), keep those symbols in all three levels.
+- Only when a line has no words at all (pure symbols or digits), keep those symbols.
 
 OUTPUT: reply with ONLY a JSON array of objects, one object per input item with the same "i" index:
-[{"i":1,"l1":"...","l2":"...","l3":"..."},{"i":2,"l1":"...","l2":"...","l3":"..."}]
+[{"i":1,"t":"..."},{"i":2,"t":"..."}]
 "@
 
 # --- worklist / resume state ----------------------------------------------------------------------
@@ -190,7 +181,7 @@ if (Test-Path -LiteralPath $Out) {
         $ln = $raw.TrimEnd("`r")
         if ($ln.Length -eq 0) { continue }
         $p = $ln.Split("`t")
-        if ($p.Length -ge 5) { [void]$done.Add($p[0] + '/' + $p[1]) }
+        if ($p.Length -ge 3) { [void]$done.Add($p[0] + '/' + $p[1]) }
     }
 }
 $pending = New-Object System.Collections.ArrayList
@@ -218,9 +209,6 @@ $badScriptRx = '[\u3000-\u9FFF\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F]'
 $latinRx = '[A-Za-z]'
 # Brand-safety filter, built from split literals so the raw tokens never appear in the source.
 $bannedRx = '(?i)(' + ('g' + 'ta') + '|' + ('grand ' + 'theft') + '|' + ('rock' + 'star') + '|' + ('take' + '-two') + '|' + ('take' + '2') + '|' + ('scar' + 'lett') + '|' + ('leo' + 'nida') + '|' + ('vice ' + 'city') + '|' + ('rage' + '9') + '|' + ('rage ' + '9') + '|' + ('hou' + 'ser') + '|' + ('ben' + 'zies') + ')'
-# L3 must not contain heavy profanity / blunt pronouns; L2 must not contain the heaviest two words.
-$l3BadRx = '(\u0E40\u0E0A\u0E35\u0E48\u0E22|\u0E40\u0E2B\u0E35\u0E49\u0E22|\u0E41\u0E21\u0E48\u0E07|\u0E2D\u0E35\u0E14\u0E2D\u0E01|\u0E2D\u0E35\u0E42\u0E07\u0E48|\u0E44\u0E2D\u0E49|\u0E01\u0E39|\u0E21\u0E36\u0E07|\u0E27\u0E30)'
-$l2BadRx = '(\u0E40\u0E0A\u0E35\u0E48\u0E22|\u0E40\u0E2B\u0E35\u0E49\u0E22)'
 # L1 profanity fidelity (opt-in -L1StrictProfanity): source swear word present -> Thai L1 must keep real profanity.
 # Thai set: chie/hea/maeng/ee-dok/kuay/sat/sad/yet/ha/teen/dok-thong/rayam/chib-hai/chi-hai/wen.
 $enProfRx = '(?i)\b(f+u+c+k\w*|motherfuck\w*|shit\w*|bullshit\w*|bitch\w*|asshole\w*|jackass\w*|dumbass\w*|bastard\w*|goddammit|goddamn\w*|dammit|damn\w*|crap\w*|piss\w*|cunt\w*|dick\w*|prick\w*|whore\w*|slut\w*|douche\w*|wanker\w*|twat\w*|screw\w*|hell)\b'
@@ -243,40 +231,32 @@ function Get-MtDigits([string]$Text) {
     return ($arr -join '|')
 }
 
-# Returns '' when the row is good, otherwise a short reason code.
+# Returns '' when the row is good, otherwise a short reason code. L1 only.
 function Test-MtRow([string]$En, [string]$L1, [string]$L2, [string]$L3) {
     if ($En -match '(?i)in spanish\s*:') { return 'spanish-line' }
     $enSig = Get-MtTokenSig $En
     $enDig = Get-MtDigits $En
-    $lvText = @{ L1 = $L1; L2 = $L2; L3 = $L3 }
-    $lvl = 0
-    foreach ($k in @('L1', 'L2', 'L3')) {
-        $lvl++
-        if ($script:selLevels -notcontains $k) { continue }
-        $t = [string]$lvText[$k]
-        if (-not $t -or -not $t.Trim()) { return ("empty-L" + $lvl) }
-        if ($t -match "[`t`r`n]") { return ("ctrl-L" + $lvl) }
-        if ($t -match $latinRx) { return ("latin-L" + $lvl) }
-        if ($t -match $badScriptRx) { return ("cjk-L" + $lvl) }
-        if ($t -notmatch $thaiRx) { return ("nothai-L" + $lvl) }
-        if ($t -match $bannedRx) { return ("banned-L" + $lvl) }
-        if ($enSig -cne (Get-MtTokenSig $t)) { return ("token-L" + $lvl) }
-        if (($t.Split('~').Length - 1) % 2 -ne 0) { return ("tilde-L" + $lvl) }
-        if ($enDig -ne (Get-MtDigits $t)) { return ("digits-L" + $lvl) }
-        $maxLen = [int]($En.Length * 4 + 60)
-        if ($t.Length -gt $maxLen) { return ("toolong-L" + $lvl) }
-    }
-    if ($script:strictL1Prof -and ($script:selLevels -contains 'L1') -and ($En -match $enProfRx)) {
+    $t = [string]$L1
+    if (-not $t -or -not $t.Trim()) { return 'empty-L1' }
+    if ($t -match "[`t`r`n]") { return 'ctrl-L1' }
+    if ($t -match $latinRx) { return 'latin-L1' }
+    if ($t -match $badScriptRx) { return 'cjk-L1' }
+    if ($t -notmatch $thaiRx) { return 'nothai-L1' }
+    if ($t -match $bannedRx) { return 'banned-L1' }
+    if ($enSig -cne (Get-MtTokenSig $t)) { return 'token-L1' }
+    if (($t.Split('~').Length - 1) % 2 -ne 0) { return 'tilde-L1' }
+    if ($enDig -ne (Get-MtDigits $t)) { return 'digits-L1' }
+    $maxLen = [int]($En.Length * 4 + 60)
+    if ($t.Length -gt $maxLen) { return 'toolong-L1' }
+    if ($script:strictL1Prof -and ($En -match $enProfRx)) {
         if ($L1 -notmatch $thProfRx) { return 'prof-L1' }
     }
-    if (($script:selLevels -contains 'L3') -and $L3 -match $l3BadRx) { return 'tone-L3' }
-    if (($script:selLevels -contains 'L2') -and $L2 -match $l2BadRx) { return 'tone-L2' }
     return ''
 }
 
 # --- endpoint call --------------------------------------------------------------------------------
 function Invoke-MtRequest([object[]]$Rows, [int]$Round) {
-    # $Rows: array of objects with En; returns hashtable index(1..n) -> @{ L1; L2; L3 }
+    # $Rows: array of objects with En; returns hashtable index(1..n) -> @{ L1; L2; L3 } (L2/L3 kept empty, L1 only)
     $parts = New-Object System.Collections.ArrayList
     for ($k = 0; $k -lt $Rows.Count; $k++) {
         $enJson = ConvertTo-Json -InputObject ([string]$Rows[$k].En) -Compress
@@ -284,7 +264,7 @@ function Invoke-MtRequest([object[]]$Rows, [int]$Round) {
     }
     $hint = ''
     if ($Round -gt 1) {
-        $hint = "IMPORTANT: a previous attempt was rejected by the checker. Translate every line fully into Thai at ALL three levels; never copy English; L3 must be polite and contain no rude words.`n"
+        $hint = "IMPORTANT: a previous attempt was rejected by the checker. Translate every line fully into Thai ONCE (raw spoken Thai, L1); never copy English.`n"
     }
     $user = $hint + "Translate these " + $Rows.Count + " lines. Input JSON array of [index, English]:`n[" + ($parts -join ',') + ']'
     $body = @{
@@ -320,13 +300,15 @@ function Invoke-MtRequest([object[]]$Rows, [int]$Round) {
             foreach ($it in @($arr)) {
                 if ($null -eq $it) { continue }
                 if ($it -is [System.Array]) {
-                    if ($it.Length -ge 4) { $rmap[[int]$it[0]] = @{ L1 = [string]$it[1]; L2 = [string]$it[2]; L3 = [string]$it[3] } }
+                    if ($it.Length -ge 2) { $rmap[[int]$it[0]] = @{ L1 = [string]$it[1]; L2 = ''; L3 = '' } }
                 } else {
                     $ix = $null
                     if ($null -ne $it.i) { $ix = [int]$it.i }
                     elseif ($null -ne $it.index) { $ix = [int]$it.index }
-                    if ($null -ne $ix -and $null -ne $it.l1) {
-                        $rmap[$ix] = @{ L1 = [string]$it.l1; L2 = [string]$it.l2; L3 = [string]$it.l3 }
+                    if ($null -ne $ix -and $null -ne $it.t) {
+                        $rmap[$ix] = @{ L1 = [string]$it.t; L2 = ''; L3 = '' }
+                    } elseif ($null -ne $ix -and $null -ne $it.l1) {
+                        $rmap[$ix] = @{ L1 = [string]$it.l1; L2 = ''; L3 = '' }
                     }
                 }
             }
@@ -497,13 +479,13 @@ while ($pos -lt $total) {
             }
             $cache[$en] = $t
             if ($why -eq '' -and $null -ne $t) {
-                [void]$outSb.Append($row.Table + "`t" + $row.Hash + "`t" + ([string]$t.L1).Trim() + "`t" + ([string]$t.L2).Trim() + "`t" + ([string]$t.L3).Trim() + "`n")
+                [void]$outSb.Append($row.Table + "`t" + $row.Hash + "`t" + ([string]$t.L1).Trim() + "`n")
                 $accepted++
             } else {
                 if (-not $why) { $why = 'no-response' }
-                $l1 = ''; $l2 = ''; $l3 = ''
-                if ($null -ne $t) { $l1 = ([string]$t.L1).Trim(); $l2 = ([string]$t.L2).Trim(); $l3 = ([string]$t.L3).Trim() }
-                [void]$rejSb.Append($row.Key + "`t" + $why + "`t" + $l1 + "`t" + $l2 + "`t" + $l3 + "`n")
+                $l1 = ''
+                if ($null -ne $t) { $l1 = ([string]$t.L1).Trim() }
+                [void]$rejSb.Append($row.Key + "`t" + $why + "`t" + $l1 + "`n")
                 $rejected++
                 if (-not $badByReason.ContainsKey($why)) { $badByReason[$why] = 0 }
                 $badByReason[$why] = $badByReason[$why] + 1
@@ -575,11 +557,11 @@ while ($pos -lt $total) {
                 if ($null -ne $h) { $t = $h }
             }
             if ($why -eq '' -and $null -ne $t) {
-                [void]$outSb.Append($row.Table + "`t" + $row.Hash + "`t" + ([string]$t.L1).Trim() + "`t" + ([string]$t.L2).Trim() + "`t" + ([string]$t.L3).Trim() + "`n")
+                [void]$outSb.Append($row.Table + "`t" + $row.Hash + "`t" + ([string]$t.L1).Trim() + "`n")
                 $accepted++
             } else {
                 if (-not $why) { $why = 'no-response' }
-                [void]$rejSb.Append($row.Key + "`t" + $why + "`t" + ([string]$t.L1).Trim() + "`t" + ([string]$t.L2).Trim() + "`t" + ([string]$t.L3).Trim() + "`n")
+                [void]$rejSb.Append($row.Key + "`t" + $why + "`t" + ([string]$t.L1).Trim() + "`n")
                 $rejected++
                 if (-not $badByReason.ContainsKey($why)) { $badByReason[$why] = 0 }
                 $badByReason[$why] = $badByReason[$why] + 1
@@ -628,13 +610,13 @@ while ($pos -lt $total) {
                 $t = $got[$en]
                 $why = Test-MtRow $en ([string]$t.L1) ([string]$t.L2) ([string]$t.L3)
                 if ($why -eq '') {
-                    [void]$outSb.Append($row.Table + "`t" + $row.Hash + "`t" + ([string]$t.L1).Trim() + "`t" + ([string]$t.L2).Trim() + "`t" + ([string]$t.L3).Trim() + "`n")
+                    [void]$outSb.Append($row.Table + "`t" + $row.Hash + "`t" + ([string]$t.L1).Trim() + "`n")
                     $accepted++
                     continue
                 }
-                [void]$rejSb.Append($row.Key + "`t" + $why + "`t" + ([string]$t.L1).Trim() + "`t" + ([string]$t.L2).Trim() + "`t" + ([string]$t.L3).Trim() + "`n")
+                [void]$rejSb.Append($row.Key + "`t" + $why + "`t" + ([string]$t.L1).Trim() + "`n")
             } else {
-                [void]$rejSb.Append($row.Key + "`t" + "no-response" + "`t`t`t`n")
+                [void]$rejSb.Append($row.Key + "`t" + "no-response" + "`t`n")
                 $why = 'no-response'
             }
             $rejected++

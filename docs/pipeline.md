@@ -20,28 +20,28 @@ under non-hex names in the JSON export and are not addressable by overlays (see
 
 ### Current progress
 
-| pack | translated | total | percent |
+| pack | translated | translatable total | percent |
 |---|---|---|---|
-| `th-menu` | 1,009 | 36,888 | 2.74% |
-| `th-sub-l1` / `l2` / `l3` | 3,116 | 323,915 | 0.96% |
-| `th-story-l1` / `l2` / `l3` (story000.rpf) | 270 | 253,811 | 0.11% |
+| `th-menu` | 36,027 | 36,027 | 100% |
+| `th-sub-l1` | 321,042 | 321,042 | 100% |
+| `th-story-l1` (story000.rpf) | 249,738 | 249,738 | 100% |
 
-Subtitle rows (3,116): 480 lines in dialogue table `000321b17c6ea590.zldbmt` (complete), 203 in
-`000e15194fb28fa7.zldbmt` (complete), 308 in `0010609ac46e069a.zldbmt` (complete), 462 in
-`003631a1446a7cb8.zldbmt` (complete: 462/462 non-empty rows; the table has 468 entries, 6 are
-empty source strings), 325 in `00a6c933686942c9.zldbmt` (complete), 478 in
-`00f5f55f50efb45a.zldbmt` (complete), 452 in `01a3b20c5137700f.zldbmt` (complete), 383 lines
-across 161 small dialogue tables (1-5 lines each; complete) and 25 global-table prompt lines.
-Dialogue tables still at 0%: 946 of 1,114 (168 dialogue tables touched).
+The translation TSVs started from converting the Thai mod (GT6 Thai Mod v2.3, 558,502 unique
+mod rows) onto our table/hash keys and merging it over the earlier hand/MT translations.
+The remaining translatable rows were filled from the repo translation memory (exact English
+match), a local Thai translation model (`scb10x/typhoon-translate1.5-4b` with markup tokens
+masked during translation and restored afterwards), and manual fixes for names, numbers and
+token-heavy lines. Result: every overlay row contains Thai (nonThai=0) and no human-readable
+text remains untranslated.
 
-Story rows (270): 50 story000 tables at 3 levels — the first 7 tables (`0b98276edf8267bf`,
-`4b11d7f4fbab2875`, `545bb02e46256055`, `7246ae89d2bd2938`, `9faf07650373d09c`,
-`e56608870efbe031`, `eb9f32bfdc97903b`; 20-33 lines each) and 43 small tables (1-4 lines each,
-95 lines, checkpoint 4). The other 1,177 story000 tables are at 0%.
-Total known text: 577,726 strings (36,888 + 287,027 + 253,811).
-Total translated: 4,395 rows (1,009 menu + 3,116 dialogue + 270 story, each at 3 levels where applicable).
+Coverage totals count translatable addressable entries. Entries left out are non-linguistic
+and stay as-is in the game: pure control/markup tokens, emoji/number/contact fragments, a few
+raw ASCII usernames, plus empty or non-hex named keys that overlays cannot address. Excluded
+from the full source counts (36,888 / 323,915 / 253,811): menu 861, subtitles 2,873, story 4,073.
+The subtitle pack also carries global-table prompt lines.
 
-`packs/*/pack.json` (`coverage`) and `packs/index.json` always carry the live numbers.
+Only one tone level is kept (L1, original tone with full profanity). L2/L3 columns, packs and
+options were removed from data, tools, launcher and docs.
 
 ## 1. Reference sheet (local only)
 
@@ -49,26 +49,26 @@ Total translated: 4,395 rows (1,009 menu + 3,116 dialogue + 270 story, each at 3
 tools\lp-export-ref.ps1 -Po american.po -Tsv translation\subtitles_th.tsv -Out ref\subtitles_th.ref.tsv
 ```
 
-Writes `table<TAB>hash<TAB>english<TAB>thai...` for the keys listed in the TSV. The output
+Writes `table<TAB>hash<TAB>english<TAB>thai` for the keys listed in the TSV. The output
 contains original game text: `ref/` and `*.ref.tsv` are git-ignored.
 
 ## 2. Translate
 
 - `translation/menu_ui.tsv` — `table<TAB>hash<TAB>thai`
-- `translation/subtitles_th.tsv` — `table<TAB>hash<TAB>L1<TAB>L2<TAB>L3`
-- `translation/story_th.tsv` — story000.rpf dialogue, same 5 columns as subtitles (separate file:
-  its keys are not in the `american` PO, so it builds its own packs `th-story-l1/l2/l3`)
-- Follow `translation/glossary_menu.tsv` and `translation/glossary_subs.tsv` (tone ladder:
-  L1 keeps the original edge/profanity, L2 everyday words, L3 polite).
+- `translation/subtitles_th.tsv` — `table<TAB>hash<TAB>thai` (single Thai column, L1 only)
+- `translation/story_th.tsv` — story000.rpf dialogue, same 3 columns (separate file:
+  its keys are not in the `american` PO, so it builds its own pack `th-story-l1`)
+- Follow `translation/glossary_menu.tsv` and `translation/glossary_subs.tsv` (single Thai
+  rendering per term; keep the original tone/profanity of the source line).
 - Keep placeholders (`{0}`, `~x~`, `$name`) and line breaks (`\n`) intact.
-- Bulk MT helper `tools/lp-mt.ps1`: `-Engine typhoon` (local Ollama, one request per line/level),
+- Bulk MT helper `tools/lp-mt.ps1`: `-Engine typhoon` (local Ollama, one request per line),
   `-Engine google` (Google Cloud Translation v2 NMT, batch of unique lines; key from env
-  `GOOGLE_TRANSLATE_API_KEY` or a local `-GoogleKeyFile`, never committed; one level per run) or
+  `GOOGLE_TRANSLATE_API_KEY` or a local `-GoogleKeyFile`, never committed) or
   `-Engine hybrid` (Google first, lines failing the checker repaired by local Typhoon in the same
   run). Every line goes through the same checker; rejects stay in `<Out>.rejected.tsv`.
-  Optional `-TmFile <local tsv>` (english<TAB>thai L1, never committed): for a single-level `-Levels L1`
-  run, an English line whose remembered Thai text still passes the checker is reused without calling
-  the engine.
+  The script is L1 only: `-Levels` accepts empty, `all` or `L1`; `L2`/`L3` are rejected.
+  Optional `-TmFile <local tsv>` (english<TAB>thai, never committed): an English line whose
+  remembered Thai text still passes the checker is reused without calling the engine.
 
 ## 3. Validate
 
@@ -77,7 +77,7 @@ tools\lp-check-keys.ps1 -Po american.po -Tsv translation\menu_ui.tsv -Kind menu
 tools\lp-check-keys.ps1 -Po american.po -Tsv translation\subtitles_th.tsv -Kind subtitle
 ```
 
-Checks: key exists in PO, all required columns filled, placeholder sets match the msgid,
+Checks: key exists in PO, the 3 columns are complete, placeholder sets match the msgid,
 msgstr is single-line. Exit code 1 on any problem. (Each run parses the ~48 MB PO; it takes a
 couple of minutes.)
 
@@ -87,18 +87,18 @@ For story000 rows (no PO, wider markup) use the story checker with the local Eng
 tools\lp-check-story.ps1 -JsonDir <json_en>\story000.rpf\4c1f373f979f756c.rpf -Tsv translation\story_th.tsv
 ```
 
-It checks: table JSON present, key present, 3 filled levels, Thai script in every level (no
-CJK/Hangul), and the wide token set `~[^~\s]{1,40}~` (plus `{...}` and `$name`) identical to the
-English value, with an even number of `~`. Reports `rows= tables= dup= skippedNamed= problems=`
-and exits 1 on any problem. `-JsonDir` is local scratch (contains original text, never committed).
-When a table repeats a key, the TSV must still hold each `table/hash` once. Only hex keys are
-addressable; non-hex "named" keys are skipped.
+It checks: table JSON present, key present, the single Thai column is filled, Thai script present
+(no CJK/Hangul), and the wide token set `~[^~\s]{1,40}~` (plus `{...}` and `$name`) identical to
+the English value, with an even number of `~`. Reports
+`rows= tables= dup= skippedNamed= problems=` and exits 1 on any problem. `-JsonDir` is local
+scratch (contains original text, never committed). When a table repeats a key, the TSV must still
+hold each `table/hash` once. Only hex keys are addressable; non-hex "named" keys are skipped.
 
 ## 4. Build a PO and a mod
 
 ```powershell
 tools\lp-build-po.ps1 -BasePo american.po -Overlay packs\th-menu\overlay.tsv -OutPo out\american_th_menu.po
-tools\lp-build-po.ps1 -BasePo american.po -Source translation\subtitles_th.tsv -Level 2 -OutPo out\american_th_sub_l2.po
+tools\lp-build-po.ps1 -BasePo american.po -Source translation\subtitles_th.tsv -OutPo out\american_th_sub.po
 tools\lp-import-mod.ps1 -GameDir "<game>" -Exe "<game>\<exe>" -Vicerpf "<path>\vicerpf.exe" `
   -Po out\american_th_menu.po -ModDir D:\tmp\lp-test\mod-menu [-PackOut D:\tmp\lp-test\pack-menu]
 ```
@@ -127,17 +127,17 @@ Notes from testing:
 
 ```powershell
 tools\lp-make-pack.ps1 -Kind menu -Id th-menu -Name 'Thai menu / UI' -Source translation\menu_ui.tsv `
-  -Version 0.2.0 -TotalStrings 36888
-tools\lp-make-pack.ps1 -Kind subtitle -Id th-sub-l1 -Level 1 -Name 'Thai subtitles L1 (original)' `
-  -Source translation\subtitles_th.tsv -Version 0.7.0 -TotalStrings 323915
-# ... th-sub-l2 (Level 2), th-sub-l3 (Level 3)
-tools\lp-make-pack.ps1 -Kind subtitle -Id th-story-l1 -Level 1 -Name 'Thai story subtitles L1 (original)' `
-  -Source translation\story_th.tsv -Version 0.2.0 -TotalStrings 253811
-# ... th-story-l2 (Level 2), th-story-l3 (Level 3)
+  -Version 0.4.0 -TotalStrings 36888
+tools\lp-make-pack.ps1 -Kind subtitle -Id th-sub-l1 -Name 'Thai subtitles' `
+  -Source translation\subtitles_th.tsv -Version 0.12.0 -TotalStrings 323915
+tools\lp-make-pack.ps1 -Kind subtitle -Id th-story-l1 -Name 'Thai story subtitles' `
+  -Source translation\story_th.tsv -Version 0.4.0 -TotalStrings 253811
 tools\lp-verify.ps1
 ```
 
 `lp-make-pack.ps1` writes `packs/<id>/overlay.tsv` + `pack.json` and regenerates `packs/index.json`.
+It requires 3-column TSVs and rejects any subtitle level other than 1 (L1 only); the expected
+level defaults to 0 for menu and 1 for subtitle.
 `lp-verify.ps1` re-hashes everything, checks counts, ids, `containsOriginalText == false`,
 and that every subtitle row contains Thai script. Exit code 1 on mismatch.
 
@@ -162,7 +162,7 @@ Bump `-Version` whenever a pack's content changes.
 
 ## Batch plan for the remaining strings
 
-1. Pick a table (e.g. `000321b17c6ea590.zldbmt` first — 480 dialogue lines).
+1. Pick a table with gaps (menu or subtitle).
 2. List untranslated keys from the exported English JSON into a local scratch file:
 
    ```powershell
@@ -175,30 +175,21 @@ Bump `-Version` whenever a pack's content changes.
 4. The launcher picks up the new version on the next "Load language" press (status shows installed packs).
 
 Because the packs are overlays keyed by table + hash, machine translation can be used as a
-first pass and then hand-edited per level (L1/L2/L3) without touching the pipeline.
+first pass and then hand-edited (L1 only) without touching the pipeline.
 
 ### Menu / UI batches
 
-- Current set: 1,009 hashes (369 distinct Thai labels) covering pause menu, game menu, buttons,
-  settings, HUD toggles, photo mode, store and social labels, plus exact-case variants
-  (`OK`/`Ok`, `GAME`, `ON/OFF`, ...).
-- Next: scan the remaining short global-table values (length buckets 0–24 hold ~22,000 entries,
-  many are proper names or fragments) and translate those that are real UI labels; longer
-  values are descriptions and mission text and come after the labels.
+- Current set: 36,027 rows (100% of translatable menu/UI entries). 861 entries are excluded as
+  empty/non-addressable or non-linguistic (control/markup tokens, raw codes/usernames).
 - The 60 named (non-hex) global keys cannot be written to overlays; skip them.
 
 ### Subtitle batches
 
-- 287,027 dialogue entries in 1,114 tables; 3,116 translated lines so far (168 dialogue tables
-  complete, 7 large ones: `000321b17c6ea590.zldbmt` 480/480, `000e15194fb28fa7.zldbmt` 203/203,
-  `0010609ac46e069a.zldbmt` 308/308, `003631a1446a7cb8.zldbmt` 462/462 non-empty (the table has
-  468 entries, 6 are empty source strings), `00a6c933686942c9.zldbmt` 325/325,
-  `00f5f55f50efb45a.zldbmt` 478/478, `01a3b20c5137700f.zldbmt` 452/452, plus 161 small tables
-  (1-5 lines each, 383 lines) and 25 global prompt lines in the subtitle packs).
-- Work in table-sized batches: export the English reference locally, translate L1/L2/L3 with
-  `glossary_subs.tsv`, validate, rebuild the three packs, bump versions, commit.
-- Next: the 76 remaining tables in the 6-10 row range, then 11-15 rows, and so on; 946 dialogue
-  tables are still at 0%.
+- 321,042 translated rows (100% of translatable subtitle entries; 2,873 excluded as
+  empty/non-addressable or non-linguistic) across all 1,114 tables (including the global
+  table, 27,615 rows). Bulk came from the converted Thai mod, with the remainder filled from
+  translation memory, local MT and manual fixes.
+- No human-readable subtitle gaps remain; only markup-only/raw entries are left as-is.
 
 ### story000.rpf (Story extra)
 
@@ -225,27 +216,19 @@ first pass and then hand-edited per level (L1/L2/L3) without touching the pipeli
   are validated with `tools\lp-check-story.ps1` (wide regex `~[^~\s]{1,40}~`).
 - Worklist: `tools\lp-worklist.ps1 -JsonDir <json_en>\story000.rpf\4c1f373f979f756c.rpf -Table <name>`
   (the tool reads all `*.json` in the directory).
-- First batch (0.5.0 / story packs v0.1.0): 7 small tables, 175 rows, kept in
-  `translation/story_th.tsv` and published as `th-story-l1` / `th-story-l2` / `th-story-l3`
-  (kind `subtitle`, levels 1-3, `TotalStrings` 253,811, coverage 175/253,811 = 0.0689%).
-  Translation notes: keep every `~...~` token and its order, `~n~~m~` splits stay between the
-  two lines, `~tone~` segments keep their bracketed cues (`[scoff]` -> Thai bracket text),
-  `~o~word~s~` keeps the inner word translated in Thai, "In Spanish:" becomes a Thai `(สเปน) `
-  prefix right after the `~t~` token, names are transliterated in Thai script only (no Latin
-  letters in the Thai cells).
-- Checkpoint 4 (0.7.0 / story packs v0.2.0): 43 small story000 tables (1-4 lines each, 95 rows)
-  added -> 50 tables / 270 rows total (coverage 270/253,811 = 0.1064%). "In Spanish:" rows
-  without a `~t~` token take the Thai `(สเปน) ` prefix at the start of the line.
+- Current story pack `th-story-l1` v0.4.0: 249,738 rows (100% of translatable story entries;
+  4,073 empty/non-addressable or markup-only entries excluded), converted from the Thai mod
+  plus repo translation memory, local MT and manual fixes. Notes for future edits: keep every
+  `~...~` token and its order, `~n~~m~` splits stay between the two lines, `~tone~` segments
+  keep their bracketed cues (`[scoff]` -> Thai bracket text), `~o~word~s~` keeps the inner word
+  translated in Thai, "In Spanish:" becomes a Thai `(สเปน) ` prefix right after the `~t~` token,
+  names are transliterated in Thai script only (no Latin letters in the Thai cells).
 - Known limits: the 3 named keys (`bc45` in `99bdfc7339dbed5e.zldbmt`, `hGs-` in
   `b5caa5e67a861181.zldbmt`, `upHk` in `f1a402e33724a65b.zldbmt`) are not addressable and are
-  skipped. Since checkpoint 4 the launcher selects the story packs: `LnwZaTH-LangPack.ps1`
-  (`Get-LnwLpNeededIds`) asks for `th-story-lN` together with `th-sub-lN` whenever a Thai
-  subtitle level N is chosen, and the installed-pack status line shows `lang.pack_story`
-  ("Thai story L{n}" / "เนื้อเรื่องไทย ระดับ {n}"). Checked with the offline catalog and a
-  sandbox UI smoke (status line, `installed.json`, cached + staged files match `packs/index.json`).
-- Next: remaining 1,177 story000 tables; export one table at a time with `lp-worklist.ps1`,
-  translate in chunks, validate with `lp-check-story.ps1`, rebuild the story packs and bump
-  versions.
+  skipped. The launcher selects the story pack: `LnwZaTH-LangPack.ps1` (`Get-LnwLpNeededIds`)
+  asks for `th-sub-l1` + `th-story-l1` when Thai subtitles are chosen; the installed-pack status
+  line shows `lang.pack_sub` ("Thai subtitles") and `lang.pack_story` ("Thai story") with no
+  level number.
 
 ### Font cluster map
 

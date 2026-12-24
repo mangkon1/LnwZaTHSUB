@@ -17,22 +17,26 @@ All JSON files are UTF-8 (no BOM). All TSV files are UTF-8 (no BOM), tab-separat
       "lang": "th",
       "level": 0,
       "name": "Thai menu / UI",
-      "version": "0.1.0",
-      "entries": 213,
+      "version": "0.4.0",
+      "entries": 36027,
       "path": "packs/th-menu",
-      "manifestSize": 810,
+      "manifestSize": 726,
       "manifestSha256": "<sha256 of pack.json>",
       "files": [
-        { "path": "packs/th-menu/overlay.tsv", "size": 15672, "sha256": "<sha256>" }
+        { "path": "packs/th-menu/overlay.tsv", "size": 6005249, "sha256": "<sha256>" }
       ]
     }
   ]
 }
 ```
 
-- `id`: `^[a-z0-9][a-z0-9-]{1,31}$` — `th-menu` (menu/UI), `th-sub-l1|th-sub-l2|th-sub-l3` (dialogue subtitles by level) or `th-story-l1|th-story-l2|th-story-l3` (story000.rpf subtitles by level).
-- `kind`: `menu` | `subtitle`. `lang`: BCP-47-ish tag (`th`). `level`: 0 for menu, 1–3 for subtitle tone levels.
-- Source TSVs: `th-menu` <- `translation/menu_ui.tsv`; `th-sub-l*` <- `translation/subtitles_th.tsv`; `th-story-l*` <- `translation/story_th.tsv`.
+- `id`: `^[a-z0-9][a-z0-9-]{1,31}$` — only three ids exist: `th-menu` (menu/UI),
+  `th-sub-l1` (dialogue subtitles) and `th-story-l1` (story000.rpf subtitles). L1 only —
+  `th-sub-l2/l3` and `th-story-l2/l3` were removed.
+- `kind`: `menu` | `subtitle`. `lang`: BCP-47-ish tag (`th`). `level`: 0 for menu, 1 for subtitle
+  (single tone, L1).
+- Source TSVs: `th-menu` <- `translation/menu_ui.tsv`; `th-sub-l1` <- `translation/subtitles_th.tsv`;
+  `th-story-l1` <- `translation/story_th.tsv`.
 - `entries`: number of rows in `overlay.tsv`.
 - Every file referenced by the catalog is pinned by byte `size` and lower-case hex `sha256`.
   The launcher refuses anything that does not match the catalog.
@@ -48,7 +52,7 @@ All JSON files are UTF-8 (no BOM). All TSV files are UTF-8 (no BOM), tab-separat
 | `containsOriginalText` | must be `false` (checked by `lp-verify.ps1`) |
 | `entries` | row count |
 | `overlay` | `{ path, size, sha256, rows }` for `overlay.tsv` |
-| `coverage` | `{ translated, total, percent }` |
+| `coverage` | `{ translated, total, percent }` — counts translatable entries (non-linguistic markup/empty/named entries excluded) |
 | `notes` | free text (ASCII/English) |
 
 ## `packs/<id>/overlay.tsv`
@@ -66,7 +70,7 @@ All JSON files are UTF-8 (no BOM). All TSV files are UTF-8 (no BOM), tab-separat
 
 ## Size limits
 
-GitHub blocks files > 100 MB in regular git history. Packs here are small (a full translation of
-all ~324k lines in one TSV would be ~15–25 MB — still fine as a single file, or split per batch).
+GitHub blocks files > 100 MB in regular git history. Packs here stay small: the current three
+overlays are ~6.0 MB (`th-menu`), ~39.4 MB (`th-sub-l1`) and ~30.3 MB (`th-story-l1`).
 A rebuilt game archive (~481 MB) is **never** stored here; if it is ever published it must go to
 GitHub Releases / external storage, not to the repo.

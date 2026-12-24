@@ -1,15 +1,15 @@
 # lp-build-po.ps1 - write a new PO file with the pack's Thai text in msgstr (msgctxt/msgid are left untouched)
 # ASCII only. The input PO is never modified; only -OutPo is written.
+# All TSVs use 3 columns: table<TAB>0xHASH<TAB>text (single Thai text column, L1 only; no levels).
 # Examples:
 #   -Overlay : rows of an overlay.tsv (table, hash, text)
-#   -Source + -Level : rows of a translation TSV (menu: table, hash, th | subtitle: table, hash, l1, l2, l3)
+#   -Source  : rows of a translation TSV (table, hash, text)
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-build-po.ps1 -BasePo american.po -Overlay packs\th-menu\overlay.tsv -OutPo out\american_th_menu.po
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-build-po.ps1 -BasePo american.po -Source translation\subtitles_th.tsv -Level 2 -OutPo out\american_th_sub_l2.po
+#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-build-po.ps1 -BasePo american.po -Source translation\subtitles_th.tsv -OutPo out\american_th_sub.po
 param(
     [Parameter(Mandatory = $true)][string]$BasePo,
     [string]$Overlay = '',
     [string]$Source = '',
-    [int]$Level = 0,
     [Parameter(Mandatory = $true)][string]$OutPo
 )
 $ErrorActionPreference = 'Stop'
@@ -23,18 +23,15 @@ if ($Overlay) {
         $editMap[$k] = $row.Cols[0]
     }
 } elseif ($Source) {
-    $isSub = ($Level -ge 1)
     foreach ($row in @(Read-LpTsvRows $Source)) {
         $k = $row.Table + '/' + $row.Hash
-        $text = if ($isSub) {
-            if ($row.Cols.Length -lt 3) { throw ("line {0}: subtitle row needs L1..L3" -f $row.LineNo) }
-            $row.Cols[$Level - 1]
-        } else { $row.Cols[0] }
-        if (-not $text) { throw ("line {0}: empty text for level {1} ({2})" -f $row.LineNo, $Level, $k) }
+        if ($row.Cols.Length -ne 1) { throw ("line {0}: source needs exactly 3 columns (table, hash, text)" -f $row.LineNo) }
+        $text = $row.Cols[0]
+        if (-not $text) { throw ("line {0}: empty text for {1}" -f $row.LineNo, $k) }
         if ($editMap.ContainsKey($k)) { throw ("duplicate key in source: " + $k) }
         $editMap[$k] = $text
     }
-} else { throw 'give -Overlay <overlay.tsv> or -Source <translation.tsv> -Level <n>' }
+} else { throw 'give -Overlay <overlay.tsv> or -Source <translation.tsv>' }
 if ($editMap.Count -eq 0) { throw 'no rows to patch' }
 
 $lines = [IO.File]::ReadAllLines($BasePo, [Text.Encoding]::UTF8)

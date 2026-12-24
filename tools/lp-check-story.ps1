@@ -1,5 +1,6 @@
 # lp-check-story.ps1 - QA check for the story-dialogue translation TSV (local JSON export used as reference).
-# ASCII only, PowerShell 5.1, no BOM. Wide markup-token regex: ~[^~\s]{1,40}~  plus  {...}  and  $name
+# ASCII only, PowerShell 5.1, no BOM. Rows are 3 columns: table<TAB>0xHASH<TAB>text (single Thai column, L1 only).
+# Wide markup-token regex: ~[^~\s]{1,40}~  plus  {...}  and  $name
 # (covers ~t~, ~n~, ~m~, ~tone~, ~sl:0:0.7~, ~BLIP_EMOJI_*~, ~COLOR_*~, ~INPUT_*~ and similar control tokens).
 # Usage (from the repo root):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools\lp-check-story.ps1 `
@@ -50,8 +51,8 @@ foreach ($row in @(Read-LpTsvRows $Tsv)) {
     $key = $tbl + '/' + $hx
     if ($seen.ContainsKey($key)) { $dup++; Add-LpStoryProblem ("duplicate key " + $key); continue }
     $seen[$key] = $true
-    if ($row.Cols.Length -ne 3) {
-        Add-LpStoryProblem ("expected 3 text columns (L1 L2 L3), got " + $row.Cols.Length + " " + $key)
+    if ($row.Cols.Length -ne 1) {
+        Add-LpStoryProblem ("expected 3 columns (table, hash, text), got " + ($row.Cols.Length + 2) + " columns " + $key)
         continue
     }
     if (-not $tables.ContainsKey($tbl)) {
@@ -74,16 +75,13 @@ foreach ($row in @(Read-LpTsvRows $Tsv)) {
     if (-not $map.ContainsKey($hx)) { Add-LpStoryProblem ("key not in JSON " + $key); continue }
     $en = [string]$map[$hx]
     $enSig = Get-LpTokenSignature $en
-    for ($lv = 0; $lv -lt 3; $lv++) {
-        $txt = [string]$row.Cols[$lv]
-        $col = 'L' + ($lv + 1)
-        if ($txt.Length -eq 0) { Add-LpStoryProblem ($col + " empty " + $key); continue }
-        if ($txt -notmatch $thaiRx) { Add-LpStoryProblem ($col + " missing Thai text " + $key) }
-        if ($txt -match $badScriptRx) { Add-LpStoryProblem ($col + " CJK/Hangul characters " + $key) }
-        if ($enSig -cne (Get-LpTokenSignature $txt)) { Add-LpStoryProblem ($col + " placeholder mismatch " + $key) }
-        $tildes = $txt.Split('~').Length - 1
-        if (($tildes % 2) -ne 0) { Add-LpStoryProblem ($col + " odd tilde count " + $key) }
-    }
+    $txt = [string]$row.Cols[0]
+    if ($txt.Length -eq 0) { Add-LpStoryProblem ("empty text " + $key); continue }
+    if ($txt -notmatch $thaiRx) { Add-LpStoryProblem ("missing Thai text " + $key) }
+    if ($txt -match $badScriptRx) { Add-LpStoryProblem ("CJK/Hangul characters " + $key) }
+    if ($enSig -cne (Get-LpTokenSignature $txt)) { Add-LpStoryProblem ("placeholder mismatch " + $key) }
+    $tildes = $txt.Split('~').Length - 1
+    if (($tildes % 2) -ne 0) { Add-LpStoryProblem ("odd tilde count " + $key) }
     if (-not $tableCount.ContainsKey($tbl)) { $tableCount[$tbl] = 0 }
     $tableCount[$tbl]++
 }

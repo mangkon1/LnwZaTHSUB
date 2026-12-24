@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.12.0 — 2026-12-24
+
+- Converted Thai text from the Thai mod (GT6 Thai Mod v2.3) into the repo translation TSVs and
+  completed the remaining translatable strings with translation memory, local Typhoon MT
+  (masked markup tokens + validation) and manual fixes:
+  - `translation/menu_ui.tsv`: 36,027 rows, coverage 100% of translatable entries (861 non-linguistic/empty/unaddressable excluded), nonThai=0.
+  - `translation/subtitles_th.tsv`: 321,042 rows, coverage 100% (2,873 excluded), nonThai=0.
+  - `translation/story_th.tsv`: 249,738 rows, coverage 100% (4,073 excluded), nonThai=0.
+  - 558,502 unique mod rows decoded; existing repo translations kept where the mod has no row.
+- L1 only: removed the L1/L2/L3 tier system across data, tools, packs, launcher and docs.
+  - TSVs are now 3 columns (`table`, `hash`, `text`); `lp-check-keys.ps1`, `lp-check-story.ps1`,
+    `lp-build-po.ps1`, `lp-make-pack.ps1`, `lp-mt.ps1` updated (subtitle level must be 1; L2/L3 rejected).
+  - Packs rebuilt: `th-menu` v0.4.0 (36,027), `th-sub-l1` v0.12.0 (321,042), `th-story-l1` v0.4.0 (249,738), all coverage 100% of translatable entries.
+  - Deleted `packs/th-sub-l2`, `packs/th-sub-l3`, `packs/th-story-l2`, `packs/th-story-l3`; `packs/index.json` lists only the 3 L1 packs.
+  - Launcher (both live folder and repo mirror): subtitle choices are original / Thai (`th-l1`) only;
+    old ini values `th-l2`/`th-l3` migrate to `th-l1`; locale keys `lang.sub_th_l2/l3` removed;
+    status labels drop the level number (`lang.pack_sub` = Thai subtitles, `lang.pack_story` = Thai story).
+  - Updated `README.md`, `README.en.md`, `translation/README.md`, `tools/README.md`, `docs/install-uninstall.md`,
+    `docs/manifest.md`, `docs/pipeline.md`, `translation/glossary_subs.tsv`.
+
+## 0.11.0 — 2026-12-24
+
+- `th-sub-l1` v0.11.0: 103,389 -> 248,624 lines (76.76% of 323,915), level 1 only.
+- `th-story-l1` v0.3.0: 270 -> 136,089 lines (53.62% of 253,811), level 1 only.
+- `th-menu` v0.3.0: 1,009 -> 18,423 strings (49.94% of 36,888).
+- `th-sub-l2/l3`, `th-story-l2/l3` unchanged (last three-level snapshot).
+
 ## 0.10.0 — 2026-12-24
 
 - `th-sub-l1` v0.10.0: 4,993 -> 103,389 lines (31.92% of 323,915), level 1 only.
